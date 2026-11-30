@@ -37,6 +37,12 @@
 
 <p align="center"><a href="#-architecture">Architecture</a> · <a href="#-quick-start">Quick start</a> · <a href="#-privacy--secrets">Privacy</a> · <a href="#-roadmap">Roadmap</a></p>
 
+## ✍️ Quora Answer Studio
+
+[Open the private workspace](https://quora-answer-studio.vercel.app/) · [Browse its source and setup guide](quora-assistant/)
+
+A research and drafting tool within this repository. It helps prepare original answers, keeps drafts and the queue in your browser, and exports a JSON backup. Review sources and publish manually through your own Quora account. The deployed workspace requires Vercel sign-in; the source is public and contains no personal drafts or API keys.
+
 ## 🚀 Vishwas Aithal engineering workbenches
 
 **Six live interactive prototypes** with independent Vercel projects, GitHub source and automated checks. Each app is a small, measurable demonstration and **does not claim production security certification or enterprise-scale performance**.
