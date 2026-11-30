@@ -1,7 +1,14 @@
 <!-- VISHWAS.EXE UNIFIED THEME START -->
 <p align="center"><a href="https://github.com/vishwasaithalz/AI-Automation-Lab"><img src="https://raw.githubusercontent.com/vishwasaithalz/vishwasaithalz/main/assets/brand/vishwas-exe-automation-lab.svg" width="100%" alt="VISHWAS.EXE uniform retro GitHub interface for AI Automation Lab, created by Vishwas Aithal" /></a></p>
 <p align="center"><strong>VISHWAS.EXE / AI Automation Lab</strong><br/>Reproducible automation workflow experiments<br/><sub>Designed and built by <strong>Vishwas Aithal</strong> · Same computer universe, its own personality</sub></p>
-<p align="center"><a href="#-architecture"><strong>🧩 ARCHITECTURE</strong></a> &nbsp;·&nbsp; <a href="#-quick-start"><strong>⚡ QUICK START</strong></a> &nbsp;·&nbsp; <a href="https://github.com/vishwasaithalz/AI-Automation-Lab"><strong>📁 SOURCE</strong></a></p>
+<p align="center">
+  <a href="https://vishwasaithalz.github.io/vishwasaithalz/"><strong>💾 BOOT MANAGER</strong></a> &nbsp;·&nbsp;
+  <a href="https://vishwasaithalz.github.io/vishwasaithalz/overload/"><strong>🖥️ OVERLOAD OS</strong></a> &nbsp;·&nbsp;
+  <a href="https://vishwasaithalz.github.io/vishwasaithalz/arcade/"><strong>🎮 ARCADE</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/vishwasaithalz?tab=repositories"><strong>📁 ALL PROJECTS</strong></a> &nbsp;·&nbsp;
+  <a href="https://vishwasaithal.ai.studio/"><strong>🌐 PORTFOLIO</strong></a>
+</p>
+<!-- VISHWAS.EXE UNIFIED THEME END -->
 
 <details>
 <summary><strong>🎞 Open legacy project visuals and original navigation</strong></summary>
@@ -139,3 +146,32 @@ npm run demo
 Keep provider-specific code isolated and include tests for success, failure, timeout, and invalid input paths. See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
 
 <p align="center"><sub>Make the workflow reliable before making it clever.</sub></p>
+
+
+<!-- KARMA VISUAL IDENTITY: START -->
+<div align="center">
+
+**WORKFLOWS / SAFETY / AUTOMATION**
+
+<img src="https://img.shields.io/badge/Vishwas_Aithal-SYSTEMS-0f172a?style=for-the-badge" alt="Vishwas Aithal Systems" /> <img src="https://img.shields.io/badge/BUILD-VERIFY-0f766e?style=for-the-badge" alt="Build and verify" />
+
+<sub>Designed for clarity. Built for evidence. No invented status metrics.</sub>
+
+</div>
+<!-- KARMA VISUAL IDENTITY: END -->
+
+
+<p align="center"><img src="assets/karma-signal.svg" alt="Animated Vishwas Aithal automation signal" width="100%" /></p>
+<details><summary><strong>Animated project gallery</strong></summary><p><a href="https://karma-ops-monitor.vercel.app">Open the Vishwas Aithal interactive gallery and original audio controls</a>.</p></details>
+
+
+<!-- KARMA AVATAR GALLERY -->
+<p align="center"><img src="assets/karma-avatar.svg" width="112" alt="AI-Automation-Lab original illustrated animated avatar" /></p>
+<p align="center"><a href="https://karma-ops-monitor.vercel.app/#gallery">Explore the animated project gallery</a></p>
+
+
+### Original motion gallery
+
+![AI-Automation-Lab original animated project signal](assets/karma-motion.gif)
+
+[Download this project's GIF](assets/karma-motion.gif) · [View the animated SVG](assets/karma-signal.svg)
