@@ -37,6 +37,16 @@
 
 <p align="center"><a href="#-architecture">Architecture</a> · <a href="#-quick-start">Quick start</a> · <a href="#-privacy--secrets">Privacy</a> · <a href="#-roadmap">Roadmap</a></p>
 
+## Project map
+
+| Area | Purpose | Where to start |
+| :-- | :-- | :-- |
+| **Workflow core** | Deterministic provider-neutral automation examples | [Quick start](#%EF%B8%8F-quick-start) |
+| **Quora Answer Studio** | Private research and drafting interface, with manual publication | [Source and setup](quora-assistant/) |
+| **Six engineering workbenches** | Distinct browser prototypes within this one repository | [Project index](projects/) |
+
+The Quora app is a tool in this repository, not a separate GitHub repository. Its live deployment requires Vercel sign-in.
+
 ## ✍️ Quora Answer Studio
 
 [Open the private workspace](https://quora-answer-studio.vercel.app/) · [Browse its source and setup guide](quora-assistant/)
