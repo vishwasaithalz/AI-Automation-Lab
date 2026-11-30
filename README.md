@@ -41,7 +41,7 @@
 
 | Area | Purpose | Where to start |
 | :-- | :-- | :-- |
-| **Workflow core** | Deterministic provider-neutral automation examples | [Quick start](#%EF%B8%8F-quick-start) |
+| **Workflow core** | Deterministic provider-neutral automation examples | Quick start below |
 | **Quora Answer Studio** | Private research and drafting interface, with manual publication | [Source and setup](quora-assistant/) |
 | **Six engineering workbenches** | Distinct browser prototypes within this one repository | [Project index](projects/) |
 
