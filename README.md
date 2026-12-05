@@ -37,6 +37,24 @@
 
 <p align="center"><a href="#-architecture">Architecture</a> · <a href="#-quick-start">Quick start</a> · <a href="#-privacy--secrets">Privacy</a> · <a href="#-roadmap">Roadmap</a></p>
 
+## Real automation CLI demonstration
+
+![Actual local AI Automation Lab CLI output from the mock workflow](assets/demos/automation-real-demo.gif)
+
+This GIF shows **real Node.js CLI output** produced by the repository's deterministic mock provider, using synthetic examples. It demonstrates input handling, workflow execution, structured reporting and provider disclosure. It does **not** depict external model inference or a hosted AI system.
+
+Reproduce the output locally:
+
+```bash
+npm test
+npm run demo
+node src/cli.js examples/input.json
+python -m pip install Pillow==11.3.0
+python scripts/record-workflow-demo.py
+```
+
+[View the successful CI recording run](https://github.com/vishwasaithalz/AI-Automation-Lab/actions/runs/47486315550). The run captures actual commands before publishing the GIF.
+
 ## Project map
 
 | Area | Purpose | Where to start |
