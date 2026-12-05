@@ -23,4 +23,4 @@ jobs:
           if python video-lab/run_wan21.py --frames 20 2>error.txt; then
             echo "Invalid frame count unexpectedly accepted"; exit 1
           fi
-          grep -q '4\\*k+1' error.txt
+          grep -Fq '4*k+1' error.txt
