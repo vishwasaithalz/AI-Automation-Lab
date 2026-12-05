@@ -39,15 +39,15 @@ Build a reproducible, low-cost AI-video production pipeline that actually render
 - Record reproducible versions, dependencies, model licenses, model weight sources, and seed values.
 
 ## Implementation milestones (all pending until evidenced)
-- [ ] Verify GitHub repository structure, create docs/workflows/scripts directories
+- [x] Verify GitHub repository structure and create reproducible video lab scripts and workflows
 - [ ] Create a working Kaggle notebook for one tiny video test
 - [ ] Render first video, record model, VRAM, runtime, settings and output proof
 - [ ] Establish alternate Lightning AI / Colab workflow
 - [ ] Build FFmpeg merge, caption and audio pipeline
-- [ ] Add reproducible prompt and style packages for NOSTALGIA.EXE
+- [x] Add reproducible procedural NOSTALGIA.EXE reel script and copyright-safe original synthesized audio
 - [ ] Verify Oracle account and provision eligible CPU node if possible
 - [ ] Build a minimal CPU coordinator and job-state logging (never store platform tokens in Git)
-- [ ] Export and QA a 9:16 reel
+- [x] Export and verify a 9:16 H.264/AAC **procedural animation** reel; this is not the AI-video model milestone
 - [ ] Connect Buffer through approved integration, stage draft, review, schedule, verify posted result
 
 ## Safety, privacy and cost
@@ -73,5 +73,11 @@ A reproducible notebook and/or hosted workflow successfully generates one origin
 - https://cloud.google.com/free
 - https://github.com/browseros-ai/BrowserOS
 
-## Current execution state
-This document records the agreed architecture. It does NOT mean GPU accounts have been connected, models downloaded, GPUs rendered clips, Oracle provisioned, or Buffer published content.
+## Current execution state (verified 2026-12-05)
+- Original procedural NOSTALGIA.EXE reel render complete. [Successful GitHub Actions run](https://github.com/vishwasaithalz/AI-Automation-Lab/actions/runs/47491274033) saved a real 8-second 9:16 H.264/AAC MP4, thumbnail and ffprobe evidence. [Source](../social/reels/render_nostalgia.py) is reproducible, with original audio and no copyrighted assets.
+- First [Wan 2.1 1.3B Kaggle runner](../video-lab/run_wan21.py) and one-cell notebook setup documented. [CI](https://github.com/vishwasaithalz/AI-Automation-Lab/actions/runs/47491379552) passed syntax/guard checks but has **not rendered model-generated video**; GPU session and model downloads remain unexecuted.
+- No Kaggle or Lightning account is connected here; no GPU hours were consumed, no paid model purchased, and no hosted-model video was delivered.
+- [EVA Oracle CPU-only readiness scripts](https://github.com/vishwasaithalz/EVA-Home-Lab/blob/main/docs/ORACLE_A1_CPU_NODE.md) saved in private EVA repository; [preflight CI](https://github.com/vishwasaithalz/EVA-Home-Lab/actions/runs/47491571039) succeeded. No Oracle VM is provisioned or connected.
+- Buffer posting, social platform publication, and account authorization remain **unverified/unperformed**. Production schedule requires working supported integration and final content review.
+- Next acceptance gate is a real external model-rendered MP4 and JSON run log from a permitted GPU session. Do not mistake a generated script or procedural animation for satisfying this gate.
+
