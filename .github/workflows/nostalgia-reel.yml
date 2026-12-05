@@ -1,0 +1,41 @@
+name: NOSTALGIA.EXE original reel
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "social/reels/render_nostalgia.py"
+      - ".github/workflows/nostalgia-reel.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install renderer dependencies
+        run: python -m pip install "Pillow==11.3.0" "numpy==2.3.5"
+      - name: Check ffmpeg availability
+        run: ffmpeg -version && ffprobe -version
+      - name: Produce original reel
+        run: python social/reels/render_nostalgia.py
+      - name: Validate real MP4 media streams
+        run: |
+          test -s artifacts/nostalgia_exe_original_reel.mp4
+          ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height -of json artifacts/nostalgia_exe_original_reel.mp4 | tee artifacts/nostalgia_reel_media.json
+          grep -q '"duration": "8.000000"' artifacts/nostalgia_reel_media.json
+      - name: Upload actual MP4 and thumbnail
+        uses: actions/upload-artifact@v4
+        with:
+          name: nostalgia-exe-original-reel
+          path: |
+            artifacts/nostalgia_exe_original_reel.mp4
+            artifacts/nostalgia_exe_thumbnail.png
+            artifacts/nostalgia_reel_media.json
+          retention-days: 30
