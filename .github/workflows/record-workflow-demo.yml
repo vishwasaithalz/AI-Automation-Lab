@@ -1,0 +1,54 @@
+name: Record real automation workflow demo
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/cli.js"
+      - "src/workflow.js"
+      - "src/providers/mock-provider.js"
+      - "examples/input.json"
+      - "scripts/record-workflow-demo.py"
+      - ".github/workflows/record-workflow-demo.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Test workflow
+        run: npm test
+      - name: Install renderer
+        run: python -m pip install Pillow==11.3.0
+      - name: Record real workflows
+        run: python scripts/record-workflow-demo.py
+      - name: Upload demo evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: automation-real-demo
+          path: artifacts/automation-real-demo.gif
+      - name: Commit demonstrated result
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p assets/demos
+          cp artifacts/automation-real-demo.gif assets/demos/automation-real-demo.gif
+          git add assets/demos/automation-real-demo.gif
+          if ! git diff --cached --quiet; then
+            git commit -m "docs: publish verified local workflow demo"
+            git push
+          fi
