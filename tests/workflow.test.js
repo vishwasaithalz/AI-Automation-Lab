@@ -46,3 +46,18 @@ test("workflow rejects empty provider output", async () => {
     /invalid or empty/
   );
 });
+
+test("CLI reads first positional JSON file without --output", async () => {
+  const { spawnSync } = await import("node:child_process");
+  const { fileURLToPath } = await import("node:url");
+  const cwd = fileURLToPath(new URL("../", import.meta.url));
+  const result = spawnSync(process.execPath, ["src/cli.js", "examples/input.json"], {
+    cwd,
+    encoding: "utf8"
+  });
+  assert.equal(result.status, 0, result.stderr);
+  const report = JSON.parse(result.stdout);
+  assert.equal(report.workflow, "basic-completion");
+  assert.equal(report.provider, "mock");
+  assert.match(report.output, /Extract three practical next steps/);
+});
