@@ -1,0 +1,26 @@
+name: Validate free GPU video runner
+on:
+  push:
+    branches: [main]
+    paths:
+      - "video-lab/run_wan21.py"
+      - ".github/workflows/validate-free-video.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Compile video runner without downloading weights
+        run: python -m py_compile video-lab/run_wan21.py
+      - name: Verify unsupported frame count rejects before model import
+        run: |
+          if python video-lab/run_wan21.py --frames 20 2>error.txt; then
+            echo "Invalid frame count unexpectedly accepted"; exit 1
+          fi
+          grep -q '4\\*k+1' error.txt
