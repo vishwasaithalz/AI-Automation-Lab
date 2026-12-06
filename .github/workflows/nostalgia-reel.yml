@@ -1,10 +1,16 @@
 name: NOSTALGIA.EXE original reel
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - "social/reels/render_nostalgia.py"
+      - "social/reels/README.md"
+      - ".github/workflows/nostalgia-reel.yml"
   push:
     branches: [main]
     paths:
       - "social/reels/render_nostalgia.py"
+      - "social/reels/README.md"
       - ".github/workflows/nostalgia-reel.yml"
 
 permissions:
