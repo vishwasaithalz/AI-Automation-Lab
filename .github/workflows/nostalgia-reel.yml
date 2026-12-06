@@ -41,7 +41,11 @@ jobs:
         run: |
           test -s artifacts/nostalgia_exe_original_reel.mp4
           ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height -of json artifacts/nostalgia_exe_original_reel.mp4 | tee artifacts/nostalgia_reel_media.json
-          grep -q '"duration": "8.000000"' artifacts/nostalgia_reel_media.json
+          grep -q '"duration": "20.000000"' artifacts/nostalgia_reel_media.json
+          grep -q '"width": 1080' artifacts/nostalgia_reel_media.json
+          grep -q '"height": 1920' artifacts/nostalgia_reel_media.json
+          grep -q '"codec_name": "h264"' artifacts/nostalgia_reel_media.json
+          grep -q '"codec_name": "aac"' artifacts/nostalgia_reel_media.json
       - name: Upload actual MP4 and thumbnail
         uses: actions/upload-artifact@v4
         with:
