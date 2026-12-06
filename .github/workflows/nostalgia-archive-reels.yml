@@ -60,6 +60,7 @@ jobs:
           first="$(find artifacts/nostalgia-archive-reels/videos -name '*.mp4' -type f | sort | head -1)"
           python "$RUNNER_TEMP/ffmpeg-skill/scripts/check.py" "$first" --platform reels --json-brief
       - name: Upload real MP4 videos, NOT GIFs
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: nostalgia-original-archive-20sec-mp4-reels
