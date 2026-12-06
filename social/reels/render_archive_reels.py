@@ -54,14 +54,27 @@ def font(size,bold=True):
  return ImageFont.truetype(preferred,size)
 def overlay(text,label,path,end=False):
  im=Image.new('RGBA',(W,H),(0,0,0,0));d=ImageDraw.Draw(im)
- d.text((95,150),'NOSTALGIA.EXE',font=font(26),fill=(250,238,211,240))
- d.line((95,201,338,201),fill=(255,221,59,230),width=4)
- lines=text.split('\n');size=62 if max(map(len,lines))>17 else 76
- face=font(size)
+ # HyperFrames vertical-safe area: copy inside x=120..888, y=288..1248.
+ d.text((132,320),'NOSTALGIA.EXE',font=font(26),fill=(250,238,211,235))
+ d.line((132,370,360,370),fill=(255,221,59,225),width=4)
+ lines=text.split('\\n')
+ if len(lines)==1 and len(lines[0])>18:
+  parts=lines[0].split();lines=[];part=''
+  for word in parts:
+   if len(part)+len(word)+1>17 and part:
+    lines.append(part);part=word
+   else:part=(part+' '+word).strip()
+  if part:lines.append(part)
+ yy=970 if end else 830
+ size=70
+ while size>38:
+  face=font(size)
+  if max(d.textbbox((0,0),line,font=face)[2] for line in lines)<=730:break
+  size-=2
  for k,line in enumerate(lines):
-  y=(1320 if not end else 1290)+k*(size+21)
-  d.text((101,y),line,font=face,fill=(255,220,51),stroke_width=5,stroke_fill=(25,16,10))
- d.text((101,1770),label,font=font(23,False),fill=(250,235,208,220))
+  y=yy+k*(size+18)
+  d.text((133,y),line,font=face,fill=(255,223,53),stroke_width=4,stroke_fill=(20,13,8))
+ # No footer label or debug/provenance text in the published creative.
  im.save(path)
 def soundtrack(path,secs,seed):
  rate=32000;t=np.arange(rate*secs)/rate;track=np.zeros_like(t)
