@@ -117,7 +117,7 @@ def render(idx,names,root,secs):
        '-r',str(FPS),'-c:v','libx264','-preset','veryfast','-crf','21',
        '-pix_fmt','yuv420p','-color_range','tv','-colorspace','bt709',
        '-color_primaries','bt709','-color_trc','bt709',
-       '-af','loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000',
+       '-af','loudnorm=I=-14:TP=-3.0:LRA=11,aresample=48000',
        '-c:a','aac','-b:a','160k','-ac','2','-ar','48000','-movflags','+faststart',str(output)]
  subprocess.run(cmd,check=True,timeout=900)
  probe=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration:stream=codec_name,width,height','-of','json',str(output)]))
