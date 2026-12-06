@@ -95,9 +95,9 @@ def render(idx,names,root,secs):
  cmd+=['-i',str(wav)]
  frames=secs*FPS
  filt=(f"[0:v]scale=1188:2112,zoompan=z='min(zoom+0.00023,1.145)':x='(iw-iw/zoom)/2+sin(on/75)*8':y='(ih-ih/zoom)/2+cos(on/90)*8':d={frames}:s=1080x1920:fps={FPS},setsar=1[bg];"
-  "[1:v]format=rgba,fade=t=in:st=0.25:d=0.5:alpha=1,fade=t=out:st=5.8:d=.5:alpha=1[c1];"
-  "[2:v]format=rgba,fade=t=in:st=6.2:d=.5:alpha=1,fade=t=out:st=12.5:d=.5:alpha=1[c2];"
-  "[3:v]format=rgba,fade=t=in:st=13:d=.5:alpha=1[c3];"
+  "[1:v]format=rgba,fade=t=in:st=0.25:d=0.5:alpha=1,fade=t=out:st=5.8:d=0.5:alpha=1[c1];"
+  "[2:v]format=rgba,fade=t=in:st=6.2:d=0.5:alpha=1,fade=t=out:st=12.5:d=0.5:alpha=1[c2];"
+  "[3:v]format=rgba,fade=t=in:st=13:d=0.5:alpha=1[c3];"
   "[bg][c1]overlay=shortest=1[t1];[t1][c2]overlay=shortest=1[t2];"
   "[t2][c3]overlay=shortest=1,format=yuv420p[v]")
  cmd+=['-filter_complex',filt,'-map','[v]','-map','4:a:0','-t',str(secs),
