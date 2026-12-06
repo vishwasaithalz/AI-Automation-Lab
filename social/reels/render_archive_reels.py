@@ -57,7 +57,7 @@ def overlay(text,label,path,end=False):
  # HyperFrames vertical-safe area: copy inside x=120..888, y=288..1248.
  d.text((132,320),'NOSTALGIA.EXE',font=font(26),fill=(250,238,211,235))
  d.line((132,370,360,370),fill=(255,221,59,225),width=4)
- lines=text.split('\\n')
+ lines=text.split('\n')
  if len(lines)==1 and len(lines[0])>18:
   parts=lines[0].split();lines=[];part=''
   for word in parts:
