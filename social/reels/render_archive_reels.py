@@ -99,10 +99,13 @@ def render(idx,names,root,secs):
   "[2:v]format=rgba,fade=t=in:st=6.2:d=0.5:alpha=1,fade=t=out:st=12.5:d=0.5:alpha=1[c2];"
   "[3:v]format=rgba,fade=t=in:st=13:d=0.5:alpha=1[c3];"
   "[bg][c1]overlay=shortest=1[t1];[t1][c2]overlay=shortest=1[t2];"
-  "[t2][c3]overlay=shortest=1,format=yuv420p[v]")
+  "[t2][c3]overlay=shortest=1,scale=in_range=full:out_range=limited,format=yuv420p[v]")
  cmd+=['-filter_complex',filt,'-map','[v]','-map','4:a:0','-t',str(secs),
        '-r',str(FPS),'-c:v','libx264','-preset','veryfast','-crf','21',
-       '-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-ac','2','-movflags','+faststart',str(output)]
+       '-pix_fmt','yuv420p','-color_range','tv','-colorspace','bt709',
+       '-color_primaries','bt709','-color_trc','bt709',
+       '-af','loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000',
+       '-c:a','aac','-b:a','160k','-ac','2','-ar','48000','-movflags','+faststart',str(output)]
  subprocess.run(cmd,check=True,timeout=900)
  probe=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration:stream=codec_name,width,height','-of','json',str(output)]))
  v=next(x for x in probe['streams'] if x.get('codec_name')=='h264')
