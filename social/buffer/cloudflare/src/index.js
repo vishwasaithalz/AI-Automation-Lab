@@ -9,7 +9,6 @@ const ISSUER = 'https://token.actions.githubusercontent.com';
 const AUDIENCE = 'nostalgia-buffer-publisher';
 const JWKS_URL = ISSUER + '/.well-known/jwks';
 const BUFFER_API = 'https://api.buffer.com';
-const BUFFER_UPLOAD = 'https://uploads.buffer.com/uploads/url';
 const MEDIA_PREFIX = 'https://github.com/' + OWNER + '/releases/download/nostalgia-reels-2026/';
 const DESTINATIONS = {
   instagram: { host: 'instagram.com', slug: 'nostalgia.exe.in' },
@@ -94,7 +93,7 @@ export function exactDestination(link, service) {
   const target = DESTINATIONS[service];
   if (!target || !link) return false;
   let u;
-  try { u = new URL(String(link)); } catch (_) { return false; }
+  try { const raw = String(link).trim(); u = new URL(raw.startsWith('https://') ? raw : raw.startsWith('http://') ? raw : 'https://' + raw); } catch (_) { return false; }
   return u.protocol === 'https:'
     && u.hostname.toLowerCase().replace(/^www\./, '') === target.host
     && u.pathname.replace(/^\/+|\/+$/g, '').toLowerCase() === target.slug;
@@ -196,48 +195,50 @@ async function matchingExistingPost(env, channel, caption) {
   return null;
 }
 
-async function uploadedAsset(env, mediaUrl, org, name) {
-  const headers = {
-    Authorization: 'Bearer ' + env.BUFFER_API_KEY,
-    'Content-Type': 'application/json',
-    Prefer: 'wait=30',
-  };
-  let response;
-  try {
-    response = await fetch(BUFFER_UPLOAD, {
-      method: 'POST', headers,
-      body: JSON.stringify({ url: mediaUrl, metadata: { name, organizationId: org } }),
-      signal: AbortSignal.timeout(45000),
-    });
-  } catch (_) { fault('Buffer media importer is unavailable', 502); }
-  if (!response.ok) fault('Buffer media upload returned HTTP ' + response.status, 502);
-  const asset = await response.json();
-  if (!asset.id) fault('Buffer did not return an asset ID', 502);
-  if (asset.type === 'video' && asset.status === 'ready') return asset.id;
-  if (asset.status === 'failed') fault('Buffer rejected video media', 422);
-  if (asset.status !== 'processing') fault('Unexpected Buffer media upload state', 502);
-
-  // Buffer's documented assets query handles 202/processing responses.
-  for (let attempt = 0; attempt < 4; attempt++) {
-    await new Promise(resolve => setTimeout(resolve, 5000 * (attempt + 1)));
-    const input = '{organizationId:' + JSON.stringify(org) + ',ids:[' + JSON.stringify(asset.id) + ']}';
-    const result = await bufferGraph(env,
-      'query {assets(input:' + input + '){edges{node{id status type}}}}');
-    const state = (result.assets?.edges || []).find(x => x.node?.id === asset.id)?.node;
-    if (state?.status === 'ready' && state.type === 'video') return asset.id;
-    if (state?.status === 'failed') fault('Buffer could not process video', 422);
+async function serveMedia(request) {
+  const path = new URL(request.url).pathname;
+  if (!['GET', 'HEAD'].includes(request.method)
+      || !/^\\/media\\/\\d{2}_[a-z0-9-]{3,90}\\.mp4$/.test(path)) {
+    return response(404, { ok: false, error: 'Media unavailable' });
   }
-  fault('Buffer media still processing; retry later', 503);
+  const filename = path.slice('/media/'.length);
+  const index = Number(filename.slice(0, 2));
+  if (!Number.isInteger(index) || index < 1 || index > 60) {
+    return response(404, { ok: false, error: 'Media unavailable' });
+  }
+  const headers = {};
+  if (request.headers.has('range')) headers.Range = request.headers.get('range');
+  const remote = await fetch(MEDIA_PREFIX + filename, {
+    method: request.method,
+    headers,
+    redirect: 'follow',
+    signal: AbortSignal.timeout(30000)
+  });
+  if (![200, 206].includes(remote.status)) {
+    return response(404, { ok: false, error: 'Release media not found' });
+  }
+  const resultHeaders = new Headers({
+    'Content-Type': 'video/mp4',
+    'Cache-Control': 'public, max-age=86400, immutable',
+    'X-Content-Type-Options': 'nosniff',
+  });
+  for (const key of ['content-length', 'content-range', 'accept-ranges']) {
+    if (remote.headers.has(key)) resultHeaders.set(key, remote.headers.get(key));
+  }
+  return new Response(request.method === 'HEAD' ? null : remote.body, {
+    status: remote.status,
+    headers: resultHeaders,
+  });
 }
 
-async function createPost(env, channel, service, asset, caption) {
+async function createPost(env, channel, service, mediaUrl, caption) {
   const input = {
     channelId: channel.id,
     text: caption,
     mode: 'addToQueue',
     schedulingType: 'automatic',
     aiAssisted: true,
-    assets: [{ video: { id: asset } }],
+    assets: [{ video: { url: mediaUrl } }],
     metadata: service === 'instagram'
       ? { instagram: { type: 'reel', shouldShareToFeed: true } }
       : { facebook: { type: 'reel' } },
@@ -252,6 +253,7 @@ async function createPost(env, channel, service, asset, caption) {
 }
 
 async function processRequest(request, env) {
+  if (new URL(request.url).pathname.startsWith('/media/')) return serveMedia(request);
   if (request.method !== 'POST' || new URL(request.url).pathname !== '/api/bridge') {
     return response(404, { ok: false, error: 'Not found' });
   }
@@ -276,7 +278,8 @@ async function processRequest(request, env) {
       fault('Cloudflare production publishing remains disabled until channel approval', 409);
     }
     const item = verifiedMediaPayload(input);
-    const receipts = [], uploaded = {};
+    const receipts = [];
+    const mediaUrl = new URL('/media/' + item.filename, request.url).toString();
     for (const service of ['instagram', 'facebook']) {
       const channel = chosen[service];
       const existing = await matchingExistingPost(env, channel, item.caption);
@@ -284,12 +287,7 @@ async function processRequest(request, env) {
         receipts.push({ platform: service, status: 'already_in_buffer', postId: existing });
         continue;
       }
-      if (!uploaded[channel.organizationId]) {
-        uploaded[channel.organizationId] = await uploadedAsset(env,
-          item.videoUrl, channel.organizationId, item.filename);
-      }
-      receipts.push(await createPost(env, channel, service,
-        uploaded[channel.organizationId], item.caption));
+      receipts.push(await createPost(env, channel, service, mediaUrl, item.caption));
     }
     return response(200, { ok: true, archiveIndex: item.index, receipts });
   } catch (err) {
