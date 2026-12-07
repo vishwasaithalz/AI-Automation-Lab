@@ -156,8 +156,16 @@ async function matchedChannels(env) {
   for (const service of ['instagram', 'facebook']) {
     const exactId = String(service === 'instagram'
       ? env.BUFFER_INSTAGRAM_CHANNEL_ID || '' : env.BUFFER_FACEBOOK_CHANNEL_ID || '');
-    const candidates = channels.filter(c => String(c.service).toLowerCase() === service
+    let candidates = channels.filter(c => String(c.service).toLowerCase() === service
       && (exactId ? String(c.id) === exactId : exactDestination(c.externalLink, service)));
+    // Buffer sometimes returns a numeric Facebook profile URL instead of the
+    // vanity slug. Accept only ONE Page with the exact, previously approved name.
+    // Never match a Facebook profile, an approximate name, or multiple Pages.
+    if (service === 'facebook' && !exactId && candidates.length === 0) {
+      candidates = channels.filter(c => String(c.service).toLowerCase() === 'facebook'
+        && String(c.type).toLowerCase() === 'page'
+        && String(c.name || '').trim().toLowerCase() === 'nostalgia.exe');
+    }
     if (candidates.length !== 1) {
       fault(service + ': expected one exact linked NOSTALGIA.EXE channel; found '
         + candidates.length, 409);
