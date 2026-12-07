@@ -104,7 +104,7 @@ jobs:
         env:
           CLOUDFLARE_BUFFER_WORKER_URL: https://nostalgia-buffer-bridge.nostalgia-exe.workers.dev
         run: |
-          python social/buffer/oidc_client.py check
+          python social/buffer/oidc_client.py check --require-live
 
   queue:
     needs: audit
