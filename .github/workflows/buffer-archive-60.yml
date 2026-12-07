@@ -56,6 +56,12 @@ jobs:
         run: |
           mkdir -p archive
           gh run download "$ARCHIVE_RUN" --repo "$ARCHIVE_REPO" --name nostalgia-reels-batch-1-10mp4 --dir archive
+      - name: Install FFprobe on the runner when absent
+        run: |
+          if ! command -v ffprobe >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ffmpeg
+          fi
       - name: Confirm actual video and caption selection
         run: |
           python social/buffer/select_60.py --index 1 --root archive --output artifacts/buffer_selected_video.json
@@ -135,6 +141,13 @@ jobs:
             echo "::warning::Archived MP4 expired. Rebuilding from the original image vault."
             python -m pip install Pillow==11.3.0 numpy==2.3.5
             python social/reels/render_archive_reels.py --indices "$INDEX" --seconds 20 --output archive
+          fi
+      - name: Ensure FFprobe before validating a real MP4
+        if: steps.slot.outputs.run == 'true'
+        run: |
+          if ! command -v ffprobe >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ffmpeg
           fi
       - name: Verify original MP4 with FFprobe and produce unique caption
         if: steps.slot.outputs.run == 'true'
