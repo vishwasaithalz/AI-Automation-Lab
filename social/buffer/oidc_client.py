@@ -81,7 +81,7 @@ def call_bridge(action: str, item: dict | None = None) -> dict:
             message = str(payload.get("reason", ""))
             import re
             safe = (
-                r"^(instagram|facebook): expected one exact linked NOSTALGIA[.]EXE channel; found [0-9]+$",
+                r"^(instagram|facebook): expected one exact linked NOSTALGIA[.]EXE channel; found [0-9]+(?:; connected Facebook Pages [0-9]+)?$",
                 r"^Buffer key has no connected organization$",
                 r"^(instagram|facebook): channel is unavailable, disconnected or paused$",
                 r"^Facebook target is not a Page$",
