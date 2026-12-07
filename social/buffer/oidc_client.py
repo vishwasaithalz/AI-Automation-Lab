@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""GitHub Actions -> private Vercel Buffer bridge, using signed OIDC.
+"""GitHub Actions -> Cloudflare Workers Buffer bridge, using signed OIDC.
 
-The Buffer API key is stored ONLY in Vercel's encrypted production environment.
-No API token or OIDC bearer value is printed, committed, or sent to artifacts.
+The Buffer API key is stored ONLY in Cloudflare Worker encrypted secrets.
+No Buffer API key or OIDC bearer value is printed, committed, or sent to artifacts.
 """
 from __future__ import annotations
 import argparse
@@ -115,7 +115,7 @@ def main() -> int:
             print("Live Buffer queue enabled:", bool(result.get("liveEnabled")))
         else:
             receipts = result.get("receipts") or []
-            if len(receipts) != 2 or {x.get("service") for x in receipts} != {"instagram", "facebook"}:
+            if len(receipts) != 2 or {x.get("platform") for x in receipts} != {"instagram", "facebook"}:
                 raise RuntimeError("Incomplete Buffer receipt: not both verified destinations")
             for item in receipts:
                 if item.get("status") not in ("queued", "already_in_buffer"):
