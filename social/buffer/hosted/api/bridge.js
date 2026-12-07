@@ -256,3 +256,6 @@ module.exports = async function handler(req, res) {
     return jsonResponse(res, status, { ok: false, reason: String(error.message || 'Buffer unavailable').slice(0, 170) });
   }
 };
+
+// Offline unit tests can inspect strict routing without secret access.
+module.exports._test = { verifySource, validateUrl };
