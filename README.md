@@ -65,7 +65,7 @@ The **primary** automation reuses [60 real H.264/AAC MP4 Reels](https://github.c
 | Original photo-based Reel 2 | 13:33 daily | Dec 8-27, 2026 |
 | Original photo-based Reel 3 | 19:33 daily | Dec 8-27, 2026 |
 
-Each of the sixty distinct videos can be queued separately to the exact NOSTALGIA.EXE Instagram Professional account and Facebook Page through Buffer's official API, without separate Meta tokens, a paid scheduler, or public third-party video hosting. The previous 14 procedural-video series is retained for manual previews only, to avoid duplicate posting.
+Each of the sixty distinct videos can be queued separately to the exact NOSTALGIA.EXE Instagram Professional account and Facebook Page through Buffer's official API, without separate Meta tokens or a paid scheduler. Videos use stable public GitHub Release media URLs rather than a separate media-hosting account. The previous 14 procedural-video series is retained for manual previews only, to avoid duplicate posting.
 
 **Live connection status (December 7, 2026):** NOSTALGIA.EXE now uses a **Cloudflare Workers** integration, with a signed GitHub OIDC identity and encrypted Cloudflare Worker secrets. The unrelated previous hosting retry is cancelled and its production key invalidated. The Cloudflare Worker source and CI pass offline tests; **Cloudflare account access is not connected to this chat or present in GitHub Actions**, so it has **not been deployed**. Buffer channel verification and posting remain blocked, and **no Reel has been queued or published**. See [Cloudflare deployment instructions](social/buffer/README.md).
 
