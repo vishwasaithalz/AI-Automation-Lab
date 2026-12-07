@@ -32,8 +32,19 @@ class WeeklyPackTests(unittest.TestCase):
         s = copy.deepcopy(STORY)
         s["audience"] = "nostalgia"
         _, out = build_pack({"week_start": "2026-11-10", "stories": [s]})
-        self.assertEqual(set(out["stories"][0]["platforms"]), {"instagram", "facebook", "x", "youtube"})
+        self.assertEqual(set(out["stories"][0]["platforms"]), {"instagram", "facebook", "x", "youtube", "pinterest"})
         self.assertEqual(out["stories"][0]["platforms"]["youtube"]["status"], "MEDIA_PENDING")
+
+    def test_linkedin_and_pinterest_require_review_and_original_media(self):
+        markdown, out = build_pack({"week_start": "2026-12-08", "stories": [STORY]})
+        platforms = out["stories"][0]["platforms"]
+        self.assertEqual(platforms["linkedin"]["status"], "EDITORIAL_REVIEW")
+        self.assertIn(STORY["source_url"], platforms["linkedin"]["draft"])
+        self.assertEqual(platforms["pinterest"]["status"], "MEDIA_PENDING")
+        self.assertIn("2:3", platforms["pinterest"]["draft"])
+        self.assertIn("### linkedin", markdown)
+        self.assertIn("### pinterest", markdown)
+        self.assertEqual(out["publication_count"], 0)
 
     def test_rejects_duplicate_story(self):
         d = {"week_start": "2026-11-10", "stories": [STORY, STORY]}

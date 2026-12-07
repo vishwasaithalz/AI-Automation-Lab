@@ -1,0 +1,74 @@
+{
+  "week_start": "2026-12-08",
+  "stories": [
+    {
+      "id": "windows-log-triage",
+      "title": "Windows event log triage without false alarms",
+      "summary": "A failed Windows logon is a clue, not a verdict. LogSentry is a small local-first Python tool for authorized event exports.",
+      "source_url": "https://github.com/vishwasaithalz/LogSentry",
+      "facts": [
+        "LogSentry accepts JSON and CSV exports rather than reading live Windows logs.",
+        "Its recorded CLI demonstration uses a synthetic event fixture and does not contain real security records."
+      ],
+      "lesson": "Correlate account, host and timestamp evidence before drawing a conclusion.",
+      "audience": "technical",
+      "platforms": [
+        "linkedin",
+        "pinterest",
+        "x",
+        "devto"
+      ],
+      "devto_tags": [
+        "security",
+        "python",
+        "opensource"
+      ]
+    },
+    {
+      "id": "browser-security-learning",
+      "title": "Learn security fundamentals in a browser-only lab",
+      "summary": "CyberPlayground gives learners a safe way to inspect security concepts using static browser exercises and fictional data.",
+      "source_url": "https://github.com/vishwasaithalz/CyberPlayground",
+      "facts": [
+        "CyberPlayground documents local browser-only exercises that use example or user-supplied text.",
+        "The guided learning path stores progress locally in the browser rather than requiring an account."
+      ],
+      "lesson": "Practice defensive reasoning on owned or deliberately simulated systems before working on real infrastructure.",
+      "audience": "technical",
+      "platforms": [
+        "linkedin",
+        "pinterest",
+        "x",
+        "devto"
+      ],
+      "devto_tags": [
+        "security",
+        "javascript",
+        "opensource"
+      ]
+    },
+    {
+      "id": "local-ai-automation-boundaries",
+      "title": "Separate AI automation logic from model providers",
+      "summary": "AI Automation Lab demonstrates local-first workflow design, deterministic testing and explicit provider boundaries.",
+      "source_url": "https://github.com/vishwasaithalz/AI-Automation-Lab",
+      "facts": [
+        "The repository documents a deterministic mock provider and an optional loopback-only model adapter.",
+        "The read-only operations module reports public HTTPS and GitHub checks without deploying or publishing."
+      ],
+      "lesson": "Verify predictable workflow behavior before connecting a real inference service.",
+      "audience": "technical",
+      "platforms": [
+        "linkedin",
+        "pinterest",
+        "x",
+        "devto"
+      ],
+      "devto_tags": [
+        "automation",
+        "javascript",
+        "opensource"
+      ]
+    }
+  ]
+}

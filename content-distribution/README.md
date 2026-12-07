@@ -34,3 +34,11 @@ Outputs in `out/security-logon-events/` have a `manifest.json` with `NOT_PUBLISH
 - No browser/CAPTCHA automation, reply/follow/vote bots or engagement manipulation.
 
 The recurring tasks live in ChatGPT Automations, not GitHub Actions; this folder is a portable formatting and quality-gate component, not a production scheduler.
+
+## LinkedIn and Pinterest weekly review pack
+
+```bash
+python content-distribution/weekly_pack.py content-distribution/weekly_sources.json --out out/week-review
+```
+
+The CI workflow builds a downloadable review artifact with platform-specific copy for LinkedIn and Pinterest in addition to the existing channels. Pinterest entries require a finished original image and accurate alt text before release. No scheduler writes or platform publication occur; update the curated source file for each new review pack rather than recycling old posts. The source file contains public portfolio evidence only.

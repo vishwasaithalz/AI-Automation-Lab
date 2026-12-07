@@ -37,3 +37,12 @@ jobs:
         run: |
           python content-distribution/build.py content-distribution/example_story.json --output "${RUNNER_TEMP}/omnichannel"
           python -c "import json, os, pathlib; p=pathlib.Path(os.environ['RUNNER_TEMP'])/'omnichannel'/'security-logon-events'/'manifest.json'; v=json.loads(p.read_text()); assert v['publication']=='NOT_PUBLISHED'; assert v['channels']['quora']['status']=='needs_question'; assert v['channels']['devto']['status']=='draft_ready'"
+      - name: Build curated technical review pack
+        run: python content-distribution/weekly_pack.py content-distribution/weekly_sources.json --out "${RUNNER_TEMP}/weekly-review"
+      - name: Upload actual editorial drafts and manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-platform-review-pack
+          path: ${{ runner.temp }}/weekly-review/
+          retention-days: 14
+          if-no-files-found: error

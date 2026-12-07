@@ -15,10 +15,10 @@ from urllib.parse import urlsplit
 
 from build import build_drafts, validate
 
-PLATFORMS = ("instagram", "facebook", "x", "youtube", "quora", "medium", "devto", "hacker_news")
+PLATFORMS = ("instagram", "facebook", "x", "youtube", "quora", "medium", "devto", "hacker_news", "linkedin", "pinterest")
 TECH_ONLY = ("quora", "medium", "devto", "hacker_news")
 ALLOWED_AUDIENCES = ("nostalgia", "technical")
-REQUIRES_MEDIA = {"instagram", "facebook", "youtube"}
+REQUIRES_MEDIA = {"instagram", "facebook", "youtube", "pinterest"}
 MANUAL_ONLY = {"quora", "medium", "hacker_news"}
 
 
@@ -58,8 +58,8 @@ def chosen_platforms(story: dict) -> list[str]:
     if "platforms" in story:
         return story["platforms"]
     if story.get("audience", "technical") == "nostalgia":
-        return ["instagram", "facebook", "x", "youtube"]
-    return ["x", "quora", "medium", "devto", "hacker_news"]
+        return ["instagram", "facebook", "x", "youtube", "pinterest"]
+    return ["x", "linkedin", "pinterest", "quora", "medium", "devto", "hacker_news"]
 
 
 def build_pack(data: dict) -> tuple[str, dict]:
@@ -101,6 +101,11 @@ def build_pack(data: dict) -> tuple[str, dict]:
                 elif platform == "facebook":
                     copy = (f'{story["title"]}\n\n{story["summary"]}\n\n'
                             f'{story["lesson"]}\n\nWhat was your experience?')
+                elif platform == "pinterest":
+                    copy = (f'Pin title: {story["title"]}\n'
+                            f'Description: {story["summary"]} {story["lesson"]}\n'
+                            f'Destination: {story["source_url"]}\n'
+                            'Visual brief: create a rights-cleared original 2:3 vertical graphic. Confirm alt text describes the finished image; no unverified screenshots.\n')
                 else:
                     copy = (f'Title: {story["title"]} | #Shorts\n'
                             f'Hook: {story["summary"]}\n'
@@ -108,6 +113,13 @@ def build_pack(data: dict) -> tuple[str, dict]:
                             f'Payoff: {story["lesson"]}\n'
                             'RUNTIME: editorial target 25-40 s; media not rendered.\n'
                             'Subtitles and rights inventory REQUIRED.')
+            elif platform == "linkedin":
+                state = "EDITORIAL_REVIEW"
+                copy = (f'{story["title"]}\n\n{story["summary"]}\n\n'
+                        'What the project actually demonstrates:\n'
+                        + '\n'.join(f'- {fact}' for fact in story["facts"])
+                        + f'\n\nPractical takeaway: {story["lesson"]}\n\n'
+                        f'Source: {story["source_url"]}')
             elif platform == "x":
                 state,copy = "EDITORIAL_REVIEW", all_drafts["x"]
             elif platform == "devto":
@@ -127,6 +139,8 @@ def build_pack(data: dict) -> tuple[str, dict]:
                 "status": state, "approval": "PENDING", "media_verified": False,
                 "posting_receipt": None, "draft": copy}
             rows.append(f'| {platform} | {state} | [ ] Approve / [ ] Revise / [ ] Reject |')
+        for platform, draft in rec["platforms"].items():
+            rows += ["", f'### {platform} | {draft["status"]}', "", draft["draft"]]
         rows += ["", "**Creative and release gate:** Original script and visuals; license/attribution record; captions and alt text; source citation; human review; stable public media URL where necessary; authenticated permitted publisher; deduplication by story ID and destination.", ""]
         output["stories"].append(rec)
     return "\n".join(rows), output
