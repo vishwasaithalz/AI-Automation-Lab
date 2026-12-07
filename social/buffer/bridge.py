@@ -115,8 +115,8 @@ def match_channels(channels):
                 f"found {len(matches)}. Provide an exact channel ID if Buffer hides its URL."
             )
         channel = matches[0]
-        if channel.get("isDisconnected") or channel.get("isLocked"):
-            raise BufferError(service + ": Buffer channel is disconnected or locked")
+        if channel.get("isDisconnected") or channel.get("isLocked") or channel.get("isQueuePaused"):
+            raise BufferError(service + ": Buffer channel is disconnected, locked, or queue-paused")
         account_type = str(channel.get("type") or "").lower()
         if service == "facebook" and account_type != "page":
             raise BufferError("Facebook target is not a Page")
