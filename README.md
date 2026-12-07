@@ -55,21 +55,16 @@ python scripts/record-workflow-demo.py
 
 [View the successful CI recording run](https://github.com/vishwasaithalz/AI-Automation-Lab/actions/runs/47486315550). The run captures actual commands before publishing the GIF.
 
-## NOSTALGIA.EXE | 60 original-photo Reels, three times daily
+## Automation workbench
 
-The **primary** automation reuses [60 real H.264/AAC MP4 Reels](https://github.com/vishwasaithalz/AI-Automation-Lab/actions/runs/47644076672) already rendered from the user's nostalgic photo archive. Six batches of ten passed their FFmpeg checks in the December 6 CI run.
+| Module | Current implementation |
+|---|---|
+| Workflow engine | Local Node.js CLI with deterministic mock provider and tests |
+| Media factory | FFmpeg Reel rendering and scheduling integration source |
+| SEO and security | Six independent engineering prototypes linked below |
+| Research studio | Optional Quora drafting workspace with manual publishing |
 
-| Plan | India-time delivery | Window |
-|---|---|---|
-| Original photo-based Reel 1 | 09:03 daily | Dec 8-27, 2026 |
-| Original photo-based Reel 2 | 13:33 daily | Dec 8-27, 2026 |
-| Original photo-based Reel 3 | 19:33 daily | Dec 8-27, 2026 |
-
-Each of the sixty distinct videos can be queued separately to the exact NOSTALGIA.EXE Instagram Professional account and Facebook Page through Buffer's official API, without separate Meta tokens or a paid scheduler. Videos use stable public GitHub Release media URLs rather than a separate media-hosting account. The previous 14 procedural-video series is retained for manual previews only, to avoid duplicate posting.
-
-**Live connection status (December 7, 2026):** NOSTALGIA.EXE now uses a **Cloudflare Workers** integration, with a signed GitHub OIDC identity and encrypted Cloudflare Worker secrets. The unrelated previous hosting retry is cancelled and its production key invalidated. The Cloudflare Worker source and CI pass offline tests; **Cloudflare account access is not connected to this chat or present in GitHub Actions**, so it has **not been deployed**. Buffer channel verification and posting remain blocked, and **no Reel has been queued or published**. See [Cloudflare deployment instructions](social/buffer/README.md).
-
-[Primary 60-Reel workflow](https://github.com/vishwasaithalz/AI-Automation-Lab/actions/workflows/buffer-archive-60.yml) · [Signed Buffer connector](social/buffer/oidc_client.py) · [Original MP4 selection](social/buffer/select_60.py) · [Operational constraints](social/buffer/README.md)
+Live model inference, visual workflow orchestration and unified job monitoring remain planned, not shipped.
 
 ## Project map
 
@@ -79,13 +74,7 @@ Each of the sixty distinct videos can be queued separately to the exact NOSTALGI
 | **Quora Answer Studio** | Private research and drafting interface, with manual publication | [Source and setup](quora-assistant/) |
 | **Six engineering workbenches** | Distinct browser prototypes within this one repository | [Project index](projects/) |
 
-The Quora app is a tool in this repository, not a separate GitHub repository. Its live deployment requires Vercel sign-in.
-
-## ✍️ Quora Answer Studio
-
-[Open the private workspace](https://quora-answer-studio.vercel.app/) · [Browse its source and setup guide](quora-assistant/)
-
-A research and drafting tool within this repository. It helps prepare original answers, keeps drafts and the queue in your browser, and exports a JSON backup. Review sources and publish manually through your own Quora account. The deployed workspace requires Vercel sign-in; the source is public and contains no personal drafts or API keys.
+The optional [Quora Answer Studio](quora-assistant/) supports local drafts and manual publication. Its hosted workspace requires sign-in.
 
 ## 🚀 Vishwas Aithal engineering workbenches
 
