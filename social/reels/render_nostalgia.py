@@ -8,6 +8,7 @@ Install: python -m pip install Pillow==11.3.0 numpy
 Requires ffmpeg and ffprobe on PATH.
 """
 import math
+import json
 import os
 import subprocess
 import wave
@@ -22,6 +23,14 @@ OUT = Path(os.environ.get("NOSTALGIA_OUTPUT_DIR", "artifacts"))
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
 MONO = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
 YELLOW, CYAN = (255, 225, 75), (85, 232, 227)
+
+# Every scheduled episode uses distinct original copy and its own caption.
+# Default without NOSTALGIA_EPISODE preserves the earlier single-video preview.
+EPISODE = int(os.environ.get("NOSTALGIA_EPISODE", "0"))
+THEMES = json.loads((Path(__file__).parent / "themes.json").read_text(encoding="utf-8"))["episodes"]
+if EPISODE < 0 or EPISODE > len(THEMES):
+    raise ValueError("NOSTALGIA_EPISODE must be between 0 and " + str(len(THEMES)))
+TOPIC = THEMES[EPISODE - 1] if EPISODE else None
 
 
 def font(size, regular=False):
@@ -76,10 +85,10 @@ def frame_image(frame):
         headline(d, "BOOTING\nYOUR MEMORIES", 210, 34)
         headline(d, "PLEASE STAND BY_", 420, 18, CYAN)
     elif t < 6.0:
-        headline(d, "REMEMBER\nWHEN THE\nINTERNET FELT\nLIKE MAGIC?", 170, 35)
+        headline(d, TOPIC["hook"] if TOPIC else "REMEMBER\nWHEN THE\nINTERNET FELT\nLIKE MAGIC?", 170, 35)
         headline(d, "2000S MODE: ACTIVATED", 468, 17, CYAN)
     elif t < 10.0:
-        headline(d, "CYBER CAFE\nONE HOUR\nPURE MAGIC", 205, 38)
+        headline(d, TOPIC["scene"] if TOPIC else "CYBER CAFE\nONE HOUR\nPURE MAGIC", 205, 34)
         headline(d, "NO INFINITE SCROLL.", 465, 17, CYAN)
     elif t < 14.0:
         headline(d, "CONNECTING\nTO THE PAST...", 230, 35)
@@ -88,10 +97,10 @@ def frame_image(frame):
         d.rectangle((72, 459, 72 + int(392 * min(100, percent) / 100), 474), fill=YELLOW)
         headline(d, f"{percent:02d}% COMPLETE", 502, 18, CYAN)
     elif t < 17.5:
-        headline(d, "WE DIDN'T HAVE\nFAST INTERNET.", 215, 35)
+        headline(d, TOPIC["contrast"] if TOPIC else "WE DIDN'T HAVE\nFAST INTERNET.", 215, 32)
         headline(d, "WE HAD STORIES.", 400, 26, CYAN)
     else:
-        headline(d, "THE INTERNET\nNEVER LEFT.", 210, 39)
+        headline(d, TOPIC["payoff"] if TOPIC else "THE INTERNET\nNEVER LEFT.", 210, 35)
         headline(d, "WE JUST GREW UP.", 390, 21, CYAN)
         headline(d, "FOLLOW FOR\nTHE MEMORIES", 700, 22)
 
@@ -164,6 +173,16 @@ def main():
         raise RuntimeError("ffmpeg render failed")
 
     frame_image(int(FPS * 18.2)).resize((OUTPUT_W, OUTPUT_H), Image.Resampling.LANCZOS).save(thumbnail)
+    if TOPIC:
+        receipt = {
+            "episode": TOPIC["index"],
+            "title": TOPIC["title"],
+            "caption": (TOPIC["caption"] + " #NostalgiaEXE #2000sKids #IndianNostalgia #Throwback"),
+            "kind": "original procedural motion with synthesized sound",
+            "video": video.name,
+            "approval": "queue only when verified Buffer authorization and exact channels are available"
+        }
+        (OUT / "nostalgia_episode.json").write_text(json.dumps(receipt, indent=2), encoding="utf-8")
     print(f"Rendered {video} ({video.stat().st_size} bytes)")
 
 
