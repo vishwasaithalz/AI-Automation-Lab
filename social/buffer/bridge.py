@@ -131,7 +131,7 @@ def find_existing(organization_id, channel_id, caption):
     query = (
         "query { posts(first:100,input:{organizationId:" + json.dumps(organization_id)
         + ",filter:{channelIds:[" + json.dumps(channel_id)
-        + "],status:[buffer,sent,draft]}}) { edges { node { id text } } } }"
+        + "],status:[draft,scheduled,sending,sent,needs_approval]}}) { edges { node { id text } } } }"
     )
     posts = graphql(query).get("posts", {}).get("edges", [])
     return next((str(x["node"]["id"]) for x in posts
@@ -204,10 +204,10 @@ def run(args):
         "facebook": "verified",
         "execute": bool(args.execute),
     }))
-    if not args.video or not args.caption:
+    if not args.video and not args.caption and not args.execute:
         return 0
-    if not (args.video and args.caption.strip()):
-        raise BufferError("Video file and nonempty caption are required")
+    if not (args.video and args.caption and args.caption.strip()):
+        raise BufferError("Video file and nonempty caption are required to queue a Reel")
     if not args.execute:
         print("DRY RUN: Both destination pages verified. No media uploaded or posts queued.")
         return 0
