@@ -53,8 +53,8 @@ def status_for(platform: str, env: dict | None = None, fetch=_graph_get) -> dict
         data = fetch(object_id, token, "id,username" if platform == "instagram" else "id,name")
         if str(data.get("id", "")) != object_id:
             return {"platform": platform, "status": "account_id_mismatch"}
-        return {"platform": platform, "status": "connected",
-                "account": str(data.get("username") or data.get("name") or "verified")[:80]}
+        # GitHub Actions logs on this public repository must not expose account names.
+        return {"platform": platform, "status": "connected"}
     except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, ValueError, OSError) as exc:
         return {"platform": platform, "status": "connection_failed",
                 "reason": ("HTTP " + str(exc.code)) if isinstance(exc, urllib.error.HTTPError) else type(exc).__name__}
