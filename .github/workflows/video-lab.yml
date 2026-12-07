@@ -1,0 +1,45 @@
+name: AI video lab offline guards
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'video-lab/**'
+      - 'tests/test_video_gpu_plan.py'
+      - '.github/workflows/video-lab.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Syntax
+        run: python -m py_compile video-lab/gpu_preflight.py video-lab/run_wan21.py video-lab/run_wan22.py
+      - name: Offline routing tests
+        run: python -m unittest tests/test_video_gpu_plan.py -v
+      - name: T4 plan must not choose Wan 2.2
+        run: |
+          python video-lab/gpu_preflight.py --gpu-name "Tesla T4" --vram-gb 15.75 > /tmp/plan.json
+          python - <<'PY'
+          import json
+          p=json.load(open('/tmp/plan.json'))
+          assert p['recommended']=='wan21-t2v-1.3b', p
+          PY
+      - name: 24GB plan must choose Wan 2.2
+        run: |
+          python video-lab/gpu_preflight.py --gpu-name "RTX 4090" --vram-gb 24 > /tmp/plan24.json
+          python - <<'PY'
+          import json
+          p=json.load(open('/tmp/plan24.json'))
+          assert p['recommended']=='wan22-ti2v-5b', p
+          PY
+      - name: Wan 2.2 command plan only
+        run: python video-lab/run_wan22.py --allow-offline-plan
