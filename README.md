@@ -55,30 +55,44 @@ python scripts/record-workflow-demo.py
 
 [View the successful CI recording run](https://github.com/vishwasaithalz/AI-Automation-Lab/actions/runs/47486315550). The run captures actual commands before publishing the GIF.
 
-## Automation workbench
+## Automation workbench / START HERE
 
-| Module | Current implementation |
-|---|---|
-| Workflow engine | Local Node.js CLI with deterministic mock provider and tests |
-| Media factory | FFmpeg Reel rendering and scheduling integration source |
-| SEO and security | Six independent engineering prototypes linked below |
-| Research studio | Optional Quora drafting workspace with manual publishing |
+This is a multi-module automation repository, not just a Quora drafting app. Start with an actual engineering task below.
 
-Live model inference, visual workflow orchestration and unified job monitoring remain planned, not shipped.
+| Module | What runs today | Entry point |
+|---|---|---|
+| AI workflow core | Offline mock by default; explicit local OpenAI-compatible model adapter | [Local inference](#local-model-inference) |
+| Website and CI reporting | Real read-only public HTTPS and GitHub checks; no writes | `npm run ops:report` |
+| Content distribution | Generates five distinct review-ready technical drafts from one source-grounded story | [Draft engine](content-distribution/) |
+| Media factory | Python/FFmpeg procedural video rendering; optional GPU experiments | [Reels](social/reels/) · [Video lab](video-lab/) |
+| Security and web engineering | Six independent browser and CLI workbenches | [Project index](projects/) |
+| Research studio | Optional Quora research and drafting, manual publication | [Research source](quora-assistant/) |
 
-## Project map
+[Read-only adapter details](docs/KARMA_READ_ONLY_ADAPTERS.md) · [GitHub Actions](https://github.com/vishwasaithalz/AI-Automation-Lab/actions)
 
-| Area | Purpose | Where to start |
-| :-- | :-- | :-- |
-| **Workflow core** | Deterministic provider-neutral automation examples | Quick start below |
-| **Quora Answer Studio** | Private research and drafting interface, with manual publication | [Source and setup](quora-assistant/) |
-| **Six engineering workbenches** | Distinct browser prototypes within this one repository | [Project index](projects/) |
+### Local model inference
 
-The optional [Quora Answer Studio](quora-assistant/) supports local drafts and manual publication. Its hosted workspace requires sign-in.
+Requires a running, compatible local inference server and an installed model. No hosted fallback, paid API, API token or external endpoint is configured by this CLI.
+
+```powershell
+$env:LOCAL_AI_BASE_URL = "http://127.0.0.1:11434/v1"
+$env:LOCAL_AI_MODEL = "<your-installed-model>"
+npm run run -- examples/input.json --provider local
+```
+
+Use your actual model name and loopback port. The adapter rejects remote URLs, sets a 120-second timeout and requests at most 512 output tokens. Its tests use synthetic loopback HTTP responses; they do not prove any particular model has been installed or run. Review local server data handling before supplying sensitive content.
+
+### Read-only operations report
+
+```powershell
+npm run ops:report
+```
+
+Queries the two configured public websites and three flagship public GitHub repositories. Returns structured JSON covering basic SEO metadata, sitemap/robots responses and recent CI runs. It does not publish, deploy, scan private hosts or change accounts. Network failures and rate limits are possible; use mock mode for offline testing.
 
 ## 🚀 Vishwas Aithal engineering workbenches
 
-**Six live interactive prototypes** with independent Vercel projects, GitHub source and automated checks. Each app is a small, measurable demonstration and **does not claim production security certification or enterprise-scale performance**.
+**Six interactive engineering workbenches** with separate demo destinations, GitHub source and automated checks. Each app is a small, measurable demonstration and **does not claim production security certification or enterprise-scale performance**.
 
 | Lab | Try the live app | Review the implementation |
 |:--|:--|:--|
@@ -99,12 +113,12 @@ These are distinct applications inside one GitHub repository, **not** six separa
 
 ## 🧠 What this is
 
-AI-Automation-Lab is a provider-neutral Node.js workspace for experimenting with workflow design before connecting an external AI service. The initial implementation uses a deterministic mock provider, so the demo runs without API keys or network calls.
+AI-Automation-Lab is a provider-neutral Node.js workspace for experimenting with workflow design before connecting an external AI service. The default implementation uses a deterministic mock provider, so the demo runs without API keys or network calls. An explicit local provider supports a compatible running local model server.
 
 ### Current capabilities
 
 - Provider adapter interface that separates workflow logic from vendor-specific code.
-- Deterministic local mock mode.
+- Deterministic local mock mode and an opt-in loopback-only AI provider.
 - Input validation and predictable error handling.
 - Local JSON input and structured output.
 - Automated tests using Node.js built-ins.
@@ -147,7 +161,8 @@ Workflow runner
    |
    +---- Provider adapter
    |        |
-   |        +---- Mock provider (current default)
+   |        +---- Mock provider (default)
+   |        +---- Local chat provider (explicit opt-in)
    |
    v
 Structured result
@@ -163,7 +178,7 @@ The adapter boundary is intentional: workflow code should not need to know which
 - Review a provider's retention, training, and data-processing terms before sending it information.
 - Use synthetic inputs for public examples and tests.
 
-External provider connectivity is not implemented in this initial version. No live AI inference is claimed.
+The CLI offers optional local inference only; a compatible server and model must be configured by the operator. No real model execution is claimed by the recorded mock demo or synthetic tests.
 
 ## 🧪 Development
 
@@ -177,7 +192,7 @@ npm run demo
 - [ ] Add schema-based input and output contracts.
 - [ ] Add bounded retries, timeouts, and cancellation.
 - [ ] Add structured logs with secret redaction.
-- [ ] Add one optional provider adapter behind explicit configuration.
+- [x] Add one optional local model adapter behind explicit configuration.
 - [ ] Add cost and token accounting before enabling live model calls.
 
 ## 🤝 Contributing

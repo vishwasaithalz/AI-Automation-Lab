@@ -1,10 +1,11 @@
+import {pathToFileURL} from 'node:url';
 import {auditWebsite} from './adapters/website-seo.mjs';
 import {auditGitHubCI} from './adapters/github-ci.mjs';
 
 // Explicit allowlists. Never read private projects, credentials or internal hosts.
 export const DEFAULT_TARGETS=Object.freeze({
  websites:['https://netmirror.fit/','https://yinyangyohackers.blogspot.com/'],
- repos:['vishwasaithalz/AI-Automation-Lab','vishwasaithalz/nextjs-boilerplate','vishwasaithalz/flagship-api','vishwasaithalz/recon-lite']
+ repos:['vishwasaithalz/AI-Automation-Lab','vishwasaithalz/CyberPlayground','vishwasaithalz/LogSentry']
 });
 export async function collectReport({targets=DEFAULT_TARGETS,websiteAudit=auditWebsite,githubAudit=auditGitHubCI,now=()=>new Date()}={}){
  const websites=targets.websites??[],repos=targets.repos??[];
@@ -25,7 +26,7 @@ export async function collectReport({targets=DEFAULT_TARGETS,websiteAudit=auditW
  }
  return results;
 }
-if(process.argv[1]&&import.meta.url===new URL('file://'+process.argv[1]).href){
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const report=await collectReport();
  console.log(JSON.stringify(report,null,2));
  if(report.summary.errors)process.exitCode=1;

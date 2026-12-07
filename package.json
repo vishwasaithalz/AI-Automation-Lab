@@ -1,15 +1,16 @@
 {
   "name": "ai-automation-lab",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "Provider-neutral, mock-first AI workflow experiments",
+  "description": "Local-first AI workflows, read-only engineering audits and content automation",
   "engines": {
     "node": ">=20"
   },
   "scripts": {
     "demo": "node src/cli.js --demo",
     "run": "node src/cli.js",
-    "test": "node --test"
+    "test": "node --test",
+    "ops:report": "node src/consolidated-readonly-report.mjs"
   }
 }
