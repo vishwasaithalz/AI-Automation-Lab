@@ -198,7 +198,7 @@ async function matchingExistingPost(env, channel, caption) {
 async function serveMedia(request) {
   const path = new URL(request.url).pathname;
   if (!['GET', 'HEAD'].includes(request.method)
-      || !/^\\/media\\/\\d{2}_[a-z0-9-]{3,90}\\.mp4$/.test(path)) {
+      || !new RegExp('^/media/[0-9]{2}_[a-z0-9-]{3,90}[.]mp4$').test(path)) {
     return response(404, { ok: false, error: 'Media unavailable' });
   }
   const filename = path.slice('/media/'.length);
