@@ -5,6 +5,7 @@ workers_dev = true
 
 # Secrets must be created in Cloudflare Workers, never here:
 # BUFFER_API_KEY
-# Deploy and verify both accounts before switching this to "true".
+# Read-only GitHub OIDC CI verified both exact Buffer destinations on 2026-12-07.
+# Never accept push-triggered publication; publishing is allowed only for scheduled or manual workflows.
 [vars]
-ENABLE_LIVE_BUFFER_QUEUE = "false"
+ENABLE_LIVE_BUFFER_QUEUE = "true"
