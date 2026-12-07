@@ -179,7 +179,7 @@ def create_queued_post(channel, service, asset_id, caption, title):
         "schedulingType": "automatic",
         "assets": [{"video": {"id": asset_id}}],
         "metadata": metadata,
-        "aiAssisted": False,
+        "aiAssisted": True,  # Original caption and storyboard are AI-assisted; assets are procedurally rendered.
     }
     result = graphql(
         "mutation CreatePost($input:CreatePostInput!){"
