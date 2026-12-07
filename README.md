@@ -55,13 +55,21 @@ python scripts/record-workflow-demo.py
 
 [View the successful CI recording run](https://github.com/vishwasaithalz/AI-Automation-Lab/actions/runs/47486315550). The run captures actual commands before publishing the GIF.
 
-## NOSTALGIA.EXE | Buffer Instagram + Facebook Reel autopilot
+## NOSTALGIA.EXE | 60 original-photo Reels, three times daily
 
-The [Buffer publisher](social/buffer/) is now the primary implementation for two connected NOSTALGIA.EXE channels. It generates fourteen distinct original 20-second vertical videos and can queue each to **Instagram Reels and a Facebook Page** through Buffer's free-first official API.
+The **primary** automation reuses [60 real H.264/AAC MP4 Reels](https://github.com/vishwasaithalz/AI-Automation-Lab/actions/runs/47644076672) already rendered from the user's nostalgic photo archive. Six batches of ten passed their FFmpeg checks in the December 6 CI run.
 
-[Live GitHub workflow](https://github.com/vishwasaithalz/AI-Automation-Lab/actions/workflows/buffer-reels.yml) · [Buffer adapter and verified account matching](social/buffer/bridge.py) · [Original themed episodes](social/reels/themes.json) · [Operating status and access limitations](social/buffer/README.md)
+| Plan | India-time delivery | Window |
+|---|---|---|
+| Original photo-based Reel 1 | 09:03 daily | Dec 8-27, 2026 |
+| Original photo-based Reel 2 | 13:33 daily | Dec 8-27, 2026 |
+| Original photo-based Reel 3 | 19:33 daily | Dec 8-27, 2026 |
 
-**Connection status (December 7, 2026):** GitHub CI confirms that `BUFFER_API_KEY` is **not** installed in GitHub Actions, so the scheduled workflow **cannot queue live posts yet**. The repo does not contain or publish any Buffer account tokens. Once a current API key is installed using GitHub CLI's secure secret prompt, no direct Instagram/Facebook Meta tokens are required for this route. Do not treat a successful render as a delivered post.
+Each of the sixty distinct videos can be queued separately to the exact NOSTALGIA.EXE Instagram Professional account and Facebook Page through Buffer's official API, without separate Meta tokens, a paid scheduler, or public third-party video hosting. The previous 14 procedural-video series is retained for manual previews only, to avoid duplicate posting.
+
+**Live connection status:** Code, schedules, archive retrieval and dry-run tests are implemented, but GitHub Actions currently lacks an authorized `BUFFER_API_KEY` secret. The scheduler fails closed when the key is missing, so **nothing is represented as posted** until confirmed by Buffer receipts.
+
+[Primary 60-Reel workflow](https://github.com/vishwasaithalz/AI-Automation-Lab/actions/workflows/buffer-archive-60.yml) · [Buffer connector](social/buffer/bridge.py) · [Original MP4 selection](social/buffer/select_60.py) · [Operational constraints](social/buffer/README.md)
 
 ## Project map
 
