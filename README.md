@@ -67,9 +67,9 @@ The **primary** automation reuses [60 real H.264/AAC MP4 Reels](https://github.c
 
 Each of the sixty distinct videos can be queued separately to the exact NOSTALGIA.EXE Instagram Professional account and Facebook Page through Buffer's official API, without separate Meta tokens, a paid scheduler, or public third-party video hosting. The previous 14 procedural-video series is retained for manual previews only, to avoid duplicate posting.
 
-**Live connection status:** Code, schedules, archive retrieval and dry-run tests are implemented, but GitHub Actions currently lacks an authorized `BUFFER_API_KEY` secret. The scheduler fails closed when the key is missing, so **nothing is represented as posted** until confirmed by Buffer receipts.
+**Live connection status:** The Buffer key is secured in an encrypted production setting in the dedicated Vercel `nostalgia-buffer-secure-bridge` project, never in GitHub source or workflow secrets. Deployment is temporarily blocked by Vercel's free-tier deployments-per-day cap. GitHub uses signed OIDC requests, and the live queue is disabled until deployment and exact Facebook/Instagram account verification pass. **No Instagram or Facebook Reel has been queued or published yet.** An automatic retry was scheduled after the provider's 24-hour limit.
 
-[Primary 60-Reel workflow](https://github.com/vishwasaithalz/AI-Automation-Lab/actions/workflows/buffer-archive-60.yml) · [Buffer connector](social/buffer/bridge.py) · [Original MP4 selection](social/buffer/select_60.py) · [Operational constraints](social/buffer/README.md)
+[Primary 60-Reel workflow](https://github.com/vishwasaithalz/AI-Automation-Lab/actions/workflows/buffer-archive-60.yml) · [Signed Buffer connector](social/buffer/oidc_client.py) · [Original MP4 selection](social/buffer/select_60.py) · [Operational constraints](social/buffer/README.md)
 
 ## Project map
 
