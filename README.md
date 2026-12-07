@@ -37,24 +37,6 @@
 
 <p align="center"><a href="#-architecture">Architecture</a> · <a href="#-quick-start">Quick start</a> · <a href="#-privacy--secrets">Privacy</a> · <a href="#-roadmap">Roadmap</a></p>
 
-## Real automation CLI demonstration
-
-![Actual local AI Automation Lab CLI output from the mock workflow](assets/demos/automation-real-demo.gif)
-
-This GIF shows **real Node.js CLI output** produced by the repository's deterministic mock provider, using synthetic examples. It demonstrates input handling, workflow execution, structured reporting and provider disclosure. It does **not** depict external model inference or a hosted AI system.
-
-Reproduce the output locally:
-
-```bash
-npm test
-npm run demo
-node src/cli.js examples/input.json
-python -m pip install Pillow==11.3.0
-python scripts/record-workflow-demo.py
-```
-
-[View the successful CI recording run](https://github.com/vishwasaithalz/AI-Automation-Lab/actions/runs/47486315550). The run captures actual commands before publishing the GIF.
-
 ## Automation workbench / START HERE
 
 This is a multi-module automation repository, not just a Quora drafting app. Start with an actual engineering task below.
@@ -89,6 +71,24 @@ npm run ops:report
 ```
 
 Queries the two configured public websites and three flagship public GitHub repositories. Returns structured JSON covering basic SEO metadata, sitemap/robots responses and recent CI runs. It does not publish, deploy, scan private hosts or change accounts. Network failures and rate limits are possible; use mock mode for offline testing.
+
+## Real automation CLI demonstration
+
+![Actual local AI Automation Lab CLI output from the mock workflow](assets/demos/automation-real-demo.gif)
+
+This GIF shows **real Node.js CLI output** produced by the repository's deterministic mock provider, using synthetic examples. It demonstrates input handling, workflow execution, structured reporting and provider disclosure. It does **not** depict external model inference or a hosted AI system.
+
+Reproduce the output locally:
+
+```bash
+npm test
+npm run demo
+node src/cli.js examples/input.json
+python -m pip install Pillow==11.3.0
+python scripts/record-workflow-demo.py
+```
+
+[View the successful CI recording run](https://github.com/vishwasaithalz/AI-Automation-Lab/actions/runs/47486315550). The run captures actual commands before publishing the GIF.
 
 ## 🚀 Vishwas Aithal engineering workbenches
 
