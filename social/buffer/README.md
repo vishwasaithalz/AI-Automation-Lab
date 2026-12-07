@@ -1,67 +1,52 @@
-# NOSTALGIA.EXE | Buffer Reels bridge
+# NOSTALGIA.EXE | Buffer publishing system
 
-## Status, December 7, 2026
+## Verified state: December 7, 2026
 
-- **GitHub automation: implemented and tested.**
-- **Buffer authorization: NOT CONNECTED.** An automated read-only GitHub Actions check on December 7 verified that the repository does **not** have a `BUFFER_API_KEY` Actions secret.
-- **Live Reel delivery: NOT STARTED.** Never describe a generated MP4 or successful CI check as an Instagram/Facebook publication.
-- Buffer is the primary Instagram + Facebook publishing route. Separate `META_IG_ACCESS_TOKEN` and `META_FB_PAGE_TOKEN` are **not** required for this integration.
-- Media is uploaded directly to Buffer's current tus upload service with an `assets:write`-authorized Buffer personal API key. No extra video hosting, cloud bucket, or permanent public media URL is needed.
+**GitHub automation: implemented. Actual Buffer connection: NOT AUTHORIZED. Live social posts: NOT VERIFIED.**
 
-## Operation
+The two actual NOSTALGIA.EXE Instagram and Facebook pages are managed through Buffer. The integration code and GitHub Actions schedules now use Buffer's **official API**, not separate Meta access tokens or a paid social scheduler. CI checked repository environment and found `BUFFER_API_KEY` missing, so live posting is safely disabled until that one-time secret is present.
 
-[Workflow: NOSTALGIA.EXE Buffer Instagram and Facebook Reels](https://github.com/vishwasaithalz/AI-Automation-Lab/actions/workflows/buffer-reels.yml)
+### Primary: the 60 actual photographic MP4 Reels
 
-Every day at 17:33 IST, for December 8 through December 21, the GitHub workflow can:
-1. Check whether the Buffer API key is installed. If not, skip with an explicit notice and **no upload**.
-2. Verify both connected Buffer channels are the **exact** current NOSTALGIA.EXE Instagram account and Facebook **Page**. Never use a fuzzy match.
-3. Generate a distinct 20-second, vertical, yellow-headline episode from [14 original themes](../reels/themes.json), with original synthesized audio and a unique four-hashtag caption.
-4. Verify MP4 media streams, upload the actual MP4 bytes to Buffer for each required organization, and queue a Reel separately for Instagram and the Facebook Page.
-5. Query existing posts to avoid re-queuing an identical caption. Buffer post IDs are printed in safe receipts.
-6. Retain the rendered MP4, thumbnail and metadata for three days.
-7. **Stop automatically after December 21.** Further batches or a higher posting cadence require more unique approved content and another explicit change.
+The December 6 CI run [NOSTALGIA.EXE full 60 MP4 batch](https://github.com/vishwasaithalz/AI-Automation-Lab/actions/runs/47644076672) rendered **60 separate 20-second 1080x1920 H.264/AAC videos** using the owner's sixty nostalgic original-photo archive. All six batches of ten completed successfully and were stored as GitHub Actions artifacts with a thirty-day retention.
 
-### One-time authorization boundary
+[Primary 60-video Buffer workflow](https://github.com/vishwasaithalz/AI-Automation-Lab/actions/workflows/buffer-archive-60.yml)
 
-This GitHub app can write code and workflows, **but cannot configure repository secrets**. Previous Buffer access tokens pasted in a chat are not automatically saved in GitHub. Never put a token into source code or a workflow event argument.
+- **December 8-27, 2026:** 3 distinct source-photo Reels per day, one in each slot: **09:03, 13:33 and 19:33 India time**.
+- Queue the same selected video separately to the exact Instagram account and the correct Facebook **Page**. The two posts have distinct Buffer IDs.
+- The selected MP4 is downloaded from the verified December 6 GitHub Actions artifact, validated again with FFprobe, checked against its manifest, then uploaded directly as bytes to Buffer's official tus service. No Vercel deployment, public media hosting, or Google Drive link needed for normal operation.
+- If a GitHub artifact expires, the workflow can **attempt** to regenerate that index from the existing hosted 60-image archive using [render_archive_reels.py](../reels/render_archive_reels.py). It fails safely if the source is inaccessible.
+- Distinct captions are generated from each photographed nostalgic scene with four relevant hashtags. All captions follow the no-long-dash rule.
+- Previously posted or scheduled identical captions are not queued again. Channel matches are based on exact profile URLs or explicit exact IDs. Disabled, paused, or wrong accounts are rejected.
+- Schedules stop automatically after December 27; further publication requires a new reviewed content batch.
+- Buffer `addToQueue` does **not** prove a social platform eventually published. Verify the `sent` status from Buffer when reporting delivery.
 
-To authorize the bridge securely, obtain or rotate a **current** Buffer API key under [Buffer API settings](https://publish.buffer.com/settings/api). It needs permission to read account and channels, read posts, create posts, and upload assets (including `assets:write`). Buffer's free plan supports its API.
+### Optional: procedural original 14-episode series
 
-An owner with GitHub CLI authenticated can save the key **without showing it publicly** with:
+The alternate [procedural Reel generator](../reels/render_nostalgia.py) can make fourteen distinct yellow-headline animation videos. Its [workflow](../../.github/workflows/buffer-reels.yml) is retained for **manual preview or explicitly requested tests only**; its daily schedule was removed to prevent duplicate posts against the primary 60-photo pipeline.
+
+### Required one-time credential boundary
+
+GitHub code and workflows can be managed through the connected GitHub app, but **Actions secret creation is not supported by that connection**. The Buffer account is not separately connected to the current chat. The API token that may have appeared in an earlier chat is not automatically present in the repository and must **never** be committed to Git history.
+
+The Buffer personal key must be available as `BUFFER_API_KEY` in GitHub Actions secrets before queueing will begin. It should authorize `account:read`, `posts:read`, `posts:write`, `assets:write`, and, if required by the chosen API key, `assets:read`. Create/rotate it securely under [Buffer Settings > API](https://publish.buffer.com/settings/api). GitHub CLI saves it privately with:
 
 ```powershell
 gh secret set BUFFER_API_KEY --repo vishwasaithalz/AI-Automation-Lab
 ```
 
-The CLI prompts for the secret locally. Do not put the token value into the command itself or share it in chat. After that, subsequent scheduled workflow runs use it automatically.
+The CLI prompts for the value. Never paste it into a repository file or a public GitHub issue.
 
-If Buffer omits a channel's public `externalLink`, set the exact IDs as GitHub Actions variables `BUFFER_INSTAGRAM_CHANNEL_ID` and `BUFFER_FACEBOOK_CHANNEL_ID`. This avoids posting to a similarly named account. Fuzzy matching is disabled by design.
+### Technical details
 
-### Technical contract
+- [Buffer GraphQL and tus uploader](bridge.py)
+- [Verified archive selector](select_60.py)
+- [Archive selection tests](../../tests/test_buffer_archive.py) and [Buffer channel and post tests](../../tests/test_buffer_bridge.py)
+- [Buffer API docs](https://developers.buffer.com/guides/authentication.html)
+- [Buffer media uploads](https://developers.buffer.com/guides/hosting-media.html)
+- The official Buffer API supports video assets on both Instagram Reels and Facebook Page Reels through `metadata.instagram.type=reel` and `metadata.facebook.type=reel`.
+- Media assets uploaded as bytes return IDs, so there is no need to host the scheduled video at an externally accessible URL.
+- Instagram personal profiles cannot automatically publish through Buffer. If the connected target is a personal profile, the publisher fails closed instead of silently creating a notification.
+- If Buffer omits a target channel's public URL, exact channel IDs can be supplied as repository variables `BUFFER_INSTAGRAM_CHANNEL_ID` and `BUFFER_FACEBOOK_CHANNEL_ID`; fuzzy name matching is intentionally disabled.
 
-- `social/buffer/bridge.py`: Python 3.12, standard library only, read-only status by default.
-- `--video artifacts/nostalgia_exe_original_reel.mp4 --caption "..." --title "..."`: dry run without media upload.
-- Add `--execute` for an explicit **addToQueue**, never immediate publish.
-- GitHub's daily workflow sets `--execute` only on a scheduled run with the exact date and verified identity. It will not post at all without the Buffer API key.
-- GraphQL endpoint: `https://api.buffer.com`.
-- Native upload endpoint: `https://uploads.buffer.com/uploads` using tus, files under 100 MiB per request.
-- Posting metadata: `instagram.type=reel`, `facebook.type=reel`. The Facebook and Instagram channels are separate; cross-posting is not assumed.
-- Publishing requires an Instagram professional account for fully automatic posting, and a Facebook Page. Instagram personal profiles are rejected rather than silently falling back to notification posts.
-- Every scheduled Buffer posting follows the connected channel's existing Buffer queue slots. A successful queue receipt is **not** proof of eventual publication. Inspect actual sent/error state in Buffer.
-- Account selection uses exact public profile URLs or explicitly configured exact channel IDs. If either account is missing/disconnected, **neither** is posted.
-- Existing duplicate checks include draft/scheduled/sending/sent/needs-approval statuses. The same caption is not queued twice.
-
-### Limitations
-
-- The 60 personal images stored on the owner's laptop are **not** present in this repository. The 14 synthetic procedural episodes are unique alternatives, not claimed to be edits of those 60 photos.
-- The full previous target of 3-4 Reels/day is **not yet enabled**. The initial automatic calibration is 1 original Reel/day for 14 days, copied through Buffer to two accounts.
-- GitHub Actions schedules can run late. Buffer Free queue limits and individual channel publishing permissions also apply.
-- Buffer account authorization is essential; GitHub access alone does not provide access to an unrelated Buffer login session.
-- Never commit Buffer API keys, Meta access tokens, or unapproved personal photos.
-
-## Evidence
-
-- [Automated Buffer connector tests](https://github.com/vishwasaithalz/AI-Automation-Lab/actions/workflows/buffer-reels.yml).
-- [Original procedural Reel renderer](../reels/render_nostalgia.py).
-- [Buffer official authentication docs](https://developers.buffer.com/guides/authentication.html).
-- [Buffer native media uploads docs](https://developers.buffer.com/guides/hosting-media.html).
+This work does not convert the user's 60 laptop files directly in the current chat; it reuses the *already verified* 60 photographic MP4 assets in GitHub Actions from the earlier completed project. No claim of a sent Reel will be made without a real Buffer success receipt.
