@@ -167,8 +167,12 @@ async function matchedChannels(env) {
         && String(c.name || '').trim().toLowerCase() === 'nostalgia.exe');
     }
     if (candidates.length !== 1) {
+      const visiblePageCount = service === 'facebook'
+        ? channels.filter(c => String(c.service).toLowerCase() === 'facebook'
+          && String(c.type).toLowerCase() === 'page').length : 0;
       fault(service + ': expected one exact linked NOSTALGIA.EXE channel; found '
-        + candidates.length, 409);
+        + candidates.length + (service === 'facebook'
+          ? '; connected Facebook Pages ' + visiblePageCount : ''), 409);
     }
     const channel = candidates[0];
     if (channel.isDisconnected || channel.isLocked || channel.isQueuePaused) {
