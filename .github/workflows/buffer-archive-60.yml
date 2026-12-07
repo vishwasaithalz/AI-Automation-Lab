@@ -2,7 +2,7 @@ name: NOSTALGIA.EXE sixty photo Reels via Buffer
 on:
   push:
     branches: [main]
-    paths: [social/buffer/select_60.py, social/buffer/oidc_client.py, tests/test_buffer_archive.py, tests/test_buffer_oidc.py, tests/buffer-backend.test.cjs, social/buffer/hosted/api/bridge.js, .github/workflows/buffer-archive-60.yml]
+    paths: [social/buffer/select_60.py, social/buffer/oidc_client.py, tests/test_buffer_archive.py, tests/test_buffer_oidc.py, tests/buffer-cloudflare.test.mjs, social/buffer/cloudflare/src/index.js, .github/workflows/buffer-archive-60.yml]
   schedule:
     - cron: '33 3 * * *'
     - cron: '03 8 * * *'
@@ -43,8 +43,8 @@ jobs:
           python -m unittest discover -s tests -p test_buffer_archive.py -v
           python -m unittest discover -s tests -p test_buffer_bridge.py -v
           python -m unittest discover -s tests -p test_buffer_oidc.py -v
-          node --check social/buffer/hosted/api/bridge.js
-          node --test tests/buffer-backend.test.cjs
+          node --check social/buffer/cloudflare/src/index.js
+          node --test tests/buffer-cloudflare.test.mjs
 
   preview:
     needs: audit
@@ -106,6 +106,7 @@ jobs:
           SCHEDULE: ${{ github.event.schedule }}
           MANUAL_INDEX: ${{ inputs.index }}
           EXECUTE: ${{ github.event_name == 'schedule' || inputs.execute }}
+          CLOUDFLARE_BUFFER_WORKER_URL: ${{ vars.CLOUDFLARE_BUFFER_WORKER_URL }}
         run: |
           if [ "$EVENT" = schedule ]; then
             case "$SCHEDULE" in
@@ -124,6 +125,12 @@ jobs:
             echo "::notice::Outside December 8-27 schedule or invalid archive index"
             exit 0
           fi
+          if [ "$EXECUTE" = true ] && [ -z "$CLOUDFLARE_BUFFER_WORKER_URL" ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Cloudflare Worker endpoint not yet configured. Not publishing to Buffer."
+            echo "Cloudflare Worker URL needs an actual successful Workers deployment." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           echo "run=true" >> "$GITHUB_OUTPUT"
           echo "index=$index" >> "$GITHUB_OUTPUT"
           echo "group=$(( (index-1)/10+1 ))" >> "$GITHUB_OUTPUT"
@@ -132,6 +139,7 @@ jobs:
         if: steps.slot.outputs.run == 'true'
         env:
           EXECUTE: ${{ github.event_name == 'schedule' || inputs.execute }}
+          CLOUDFLARE_BUFFER_WORKER_URL: ${{ vars.CLOUDFLARE_BUFFER_WORKER_URL }}
         run: |
           if [ "$EXECUTE" = "true" ]; then
             python social/buffer/oidc_client.py check --require-live
@@ -213,6 +221,7 @@ jobs:
         if: steps.slot.outputs.run == 'true'
         env:
           EXECUTE: ${{ github.event_name == 'schedule' || inputs.execute }}
+          CLOUDFLARE_BUFFER_WORKER_URL: ${{ vars.CLOUDFLARE_BUFFER_WORKER_URL }}
         run: |
           if [ "$EXECUTE" = "true" ]; then
             python social/buffer/oidc_client.py queue --manifest artifacts/buffer_selected_video.json
