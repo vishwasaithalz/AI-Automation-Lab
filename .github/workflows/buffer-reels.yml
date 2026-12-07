@@ -1,0 +1,161 @@
+name: NOSTALGIA.EXE Buffer Instagram and Facebook Reels
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - social/buffer/bridge.py
+      - social/reels/render_nostalgia.py
+      - social/reels/themes.json
+      - tests/test_buffer_bridge.py
+      - .github/workflows/buffer-reels.yml
+  schedule:
+    # 17:33 India time daily. Only Dec 8-21, 2026 in this calibration.
+    - cron: '03 12 * * *'
+  workflow_dispatch:
+    inputs:
+      execute:
+        description: Queue the date's original Reel to BOTH verified Buffer channels
+        type: boolean
+        default: false
+      date:
+        description: Optional calibration date YYYY-MM-DD
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nostalgia-buffer-daily
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify publisher and renderer syntax
+        run: python -m py_compile social/buffer/bridge.py social/reels/render_nostalgia.py
+      - name: Verify channel identity, safe defaults and episode uniqueness offline
+        run: python -m unittest discover -s tests -p test_buffer_bridge.py -v
+
+  connection:
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Read-only Buffer channel discovery
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          BUFFER_INSTAGRAM_CHANNEL_ID: ${{ vars.BUFFER_INSTAGRAM_CHANNEL_ID }}
+          BUFFER_FACEBOOK_CHANNEL_ID: ${{ vars.BUFFER_FACEBOOK_CHANNEL_ID }}
+        run: |
+          python social/buffer/bridge.py
+          if [ -z "$BUFFER_API_KEY" ]; then
+            echo "::notice::Buffer credential not installed. No Instagram or Facebook post was attempted."
+            echo "Buffer: missing GitHub Actions API key. Publishing stays off." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Buffer: connection preflight finished; verified channels are shown above." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  queue:
+    needs: [validate, connection]
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - id: slot
+        name: Guard date and actual Buffer connection before rendering
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          REQUEST_DATE: ${{ inputs.date }}
+          EXECUTE: ${{ github.event_name == 'schedule' || inputs.execute }}
+        shell: bash
+        run: |
+          day="$REQUEST_DATE"
+          if [ -z "$day" ]; then day=$(TZ=Asia/Kolkata date +%F); fi
+          echo "day=$day" >> "$GITHUB_OUTPUT"
+          episode=$(python -c 'from datetime import date; import sys; d=date.fromisoformat(sys.argv[1]); n=(d-date(2026,12,8)).days+1; print(n if 1 <= n <= 14 else 0)' "$day")
+          if [ "$episode" = 0 ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Outside Dec 8-21 calibration. Nothing posted."
+            exit 0
+          fi
+          if [ "$EXECUTE" = true ] && [ -z "$BUFFER_API_KEY" ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::BUFFER_API_KEY missing. No misleading success claim, no render, and no live publishing."
+            echo "Buffer: publishing blocked because there is no authorized API key." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "episode=$episode" >> "$GITHUB_OUTPUT"
+          echo "run=true" >> "$GITHUB_OUTPUT"
+          echo "Calibration episode $episode / 14, day $day"
+      - name: Install only free render dependencies
+        if: steps.slot.outputs.run == 'true'
+        run: |
+          python -m pip install Pillow==11.3.0 numpy==2.3.5
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ffmpeg fonts-dejavu-core
+          fi
+      - name: Render original yellow-headline 20 second vertical Reel
+        if: steps.slot.outputs.run == 'true'
+        env:
+          NOSTALGIA_EPISODE: ${{ steps.slot.outputs.episode }}
+        run: |
+          python social/reels/render_nostalgia.py
+          test -s artifacts/nostalgia_exe_original_reel.mp4
+          ffprobe -v error -show_entries stream=codec_name,width,height -of json artifacts/nostalgia_exe_original_reel.mp4 > artifacts/reel_validation.json
+          grep -q '"width": 1080' artifacts/reel_validation.json
+          grep -q '"height": 1920' artifacts/reel_validation.json
+      - name: Queue the exact MP4 to BOTH Buffer channels only when authorized
+        if: steps.slot.outputs.run == 'true'
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          BUFFER_INSTAGRAM_CHANNEL_ID: ${{ vars.BUFFER_INSTAGRAM_CHANNEL_ID }}
+          BUFFER_FACEBOOK_CHANNEL_ID: ${{ vars.BUFFER_FACEBOOK_CHANNEL_ID }}
+          EXECUTE: ${{ github.event_name == 'schedule' || inputs.execute }}
+        run: |
+          python - <<'PY'
+          import json, os, subprocess, sys
+          from pathlib import Path
+          plan=json.loads(Path('artifacts/nostalgia_episode.json').read_text())
+          argv=[
+              sys.executable, 'social/buffer/bridge.py',
+              '--video','artifacts/nostalgia_exe_original_reel.mp4',
+              '--caption',plan['caption'],
+              '--title',plan['title']
+          ]
+          if os.environ.get('EXECUTE') == 'true':
+              argv.append('--execute')
+          subprocess.run(argv, check=True)
+          PY
+          if [ "$EXECUTE" = true ]; then
+            echo "Attempted queue via Buffer. Review job log for verified post receipts." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Render/dry run completed. No post was queued." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Upload video preview and caption without any account secrets
+        if: steps.slot.outputs.run == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: nostalgia-episode-${{ steps.slot.outputs.episode }}-${{ github.run_id }}
+          path: |
+            artifacts/nostalgia_exe_original_reel.mp4
+            artifacts/nostalgia_exe_thumbnail.png
+            artifacts/nostalgia_episode.json
+            artifacts/reel_validation.json
+          retention-days: 3
