@@ -14,7 +14,19 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-BRIDGE_URL = "https://nostalgia-buffer-secure-bridge-yyyh1.vercel.app/api/bridge"
+def bridge_url() -> str:
+    """Use only the configured Cloudflare Worker, never an unrelated host."""
+    raw = (os.getenv("CLOUDFLARE_BUFFER_WORKER_URL") or "").strip()
+    if not raw:
+        raise RuntimeError("Cloudflare Worker URL has not been configured")
+    parsed = urllib.parse.urlparse(raw)
+    hostname = (parsed.hostname or "").lower()
+    if parsed.scheme != "https" or not hostname.endswith(".workers.dev") or parsed.username or parsed.password or parsed.port:
+        raise RuntimeError("Cloudflare Worker URL must use a trusted https://*.workers.dev host")
+    if parsed.params or parsed.query or parsed.fragment or parsed.path not in ("", "/", "/api/bridge"):
+        raise RuntimeError("Cloudflare Worker URL has an unexpected path or query")
+    return "https://" + hostname + "/api/bridge"
+
 AUDIENCE = "nostalgia-buffer-publisher"
 RELEASE = "https://github.com/vishwasaithalz/AI-Automation-Lab/releases/download/nostalgia-reels-2026/"
 
@@ -48,7 +60,7 @@ def call_bridge(action: str, item: dict | None = None) -> dict:
     if item:
         payload.update(item)
     request = urllib.request.Request(
-        BRIDGE_URL,
+        bridge_url(),
         method="POST",
         data=json.dumps(payload).encode("utf-8"),
         headers={
