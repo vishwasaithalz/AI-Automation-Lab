@@ -137,11 +137,9 @@ async function channels() {
 async function recentPosts(organizationId, channelId, caption) {
   let after = null;
   for (let page = 0; page < 8; page++) {
-    const result = await graph(
-      'query($input:PostsInput!,$after:String){posts(input:$input,first:100,after:$after)'
-      + '{edges{node{id text status}}pageInfo{hasNextPage endCursor}}}',
-      { input: { organizationId, filter: { channelIds: [channelId] } }, after }
-    );
+    const query = 'query($input:PostsInput!,$after:String){posts(input:$input,first:100,after:$after)'
+      + '{edges{node{id text status}}pageInfo{hasNextPage endCursor}}}';
+    const result = await graph(query, { input: { organizationId, filter: { channelIds: [channelId] } }, after });
     const posts = result.posts || {};
     const found = (posts.edges || []).find(e => e.node?.text === caption);
     if (found) return found.node.id;
@@ -168,18 +166,12 @@ async function uploadVideo(videoUrl, organizationId, filename) {
   const asset = result.value;
   if (!asset.id) throw failure('Buffer did not return a media asset ID', 502);
   if (asset.status === 'ready' && asset.type === 'video') return asset.id;
-  if (asset.status !== 'processing') throw failure('Buffer video upload was not accepted as video', 502);
-  for (let attempt = 0; attempt < 4; attempt++) {
-    await new Promise(resolve => setTimeout(resolve, 5000));
-    const assets = (await graph(
-      'query($input:AssetsInput!){assets(input:$input){edges{node{id status type}}}}',
-      { input: { organizationId, ids: [asset.id] } }
-    )).assets?.edges || [];
-    const current = assets.find(e => e.node?.id === asset.id)?.node;
-    if (current?.status === 'ready' && current.type === 'video') return asset.id;
-    if (current?.status === 'failed') throw failure('Buffer video processing failed', 502);
+  // Never create a post with an unready asset; the caller can retry safely.
+  // Buffer's assets polling schema differs by API version; no guessed GraphQL types.
+  if (asset.status === 'processing') {
+    throw failure('Buffer video is still processing; do not queue until it is ready', 503);
   }
-  throw failure('Buffer video is still processing; retry after it is ready', 503);
+  throw failure('Buffer video was not accepted as a ready video asset', 502);
 }
 
 async function createPost(channel, service, assetId, caption) {
