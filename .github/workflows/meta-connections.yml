@@ -22,11 +22,23 @@ jobs:
         run: |
           python -m py_compile social/meta/connection_preflight.py
           python -m unittest discover -s tests -p 'test_meta_connections.py' -v
-      - name: Check Meta connection safely (no publishing)
-        if: github.event_name == 'workflow_dispatch'
+      - name: Check Meta connection safely on every relevant push (no publishing)
         env:
           META_IG_USER_ID: ${{ secrets.META_IG_USER_ID }}
           META_IG_ACCESS_TOKEN: ${{ secrets.META_IG_ACCESS_TOKEN }}
           META_FB_PAGE_ID: ${{ secrets.META_FB_PAGE_ID }}
           META_FB_PAGE_TOKEN: ${{ secrets.META_FB_PAGE_TOKEN }}
-        run: python social/meta/connection_preflight.py
+        shell: bash
+        run: |
+          set +e
+          python social/meta/connection_preflight.py
+          status=$?
+          if [ "$status" -eq 2 ]; then
+            echo "::notice::Meta account access is incomplete. No publishing attempted."
+            echo "META CONNECTIONS: Awaiting account-side authorization" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [ "$status" -eq 0 ]; then
+            echo "META CONNECTIONS: Instagram and Facebook IDs verified read-only" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$status"
