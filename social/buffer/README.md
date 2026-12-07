@@ -1,75 +1,72 @@
 # NOSTALGIA.EXE | Cloudflare + Buffer publishing
 
-**Status (2026-12-07):** Cloudflare Worker source committed, tests passing. Worker **not deployed** because the user's Cloudflare account/API token is not connected to GitHub Actions or to ChatGPT. Buffer account verification and live publishing have **not** happened. Do not mistake a successful GitHub render or CI test for an actual social media post.
+**Current state (7 December 2026):** Cloudflare Worker **deployed** in the `Nostalgia.exe` Cloudflare account; `BUFFER_API_KEY` installed as an **encrypted Worker secret**; public Worker endpoint **enabled**. Signed GitHub Actions OIDC read-only checks have verified **both** Buffer destinations. The Worker is configured with `ENABLE_LIVE_BUFFER_QUEUE=true`, while all `push` events remain read-only. Actual social posting awaits the first scheduled run; no post is described as delivered without Buffer receipts.
 
-## Architecture without Vercel
+## Production architecture
 
 ```text
-60 already-rendered original photo MP4 Reels (GitHub Actions artifacts)
-          |
-3 India-time slots/day: 09:03, 13:33, 19:33
-          |
-GitHub Actions (signed short-lived OIDC identity)
-          |
+60 previously rendered original-photo MP4 Reels (GitHub Actions artifacts)
+        |
+3 daily IST slots: 09:03, 13:33, 19:33 (December 8-27, 2026)
+        |
+Signed GitHub Actions workflow (OIDC, short-lived token)
+        |
 Cloudflare Worker: nostalgia-buffer-bridge
-  + BUFFER_API_KEY [encrypted Worker secret ONLY]
-  + ENABLE_LIVE_BUFFER_QUEUE=false until both channels verified
-          |
-Buffer official API
-  + Instagram NOSTALGIA.EXE professional account
-  + Facebook NOSTALGIA.EXE Page
-          |
-Actual queued/sent receipts (never inferred from CI status)
+https://nostalgia-buffer-bridge.nostalgia-exe.workers.dev
+        |               |
+Encrypted Buffer key   Public streaming /media/*.mp4 video proxy
+        |               | -> fixed original GitHub Release MP4
+        +---------------+
+                        |
+Buffer GraphQL createPost(addToQueue)
+                        |
+Instagram Nostalgia.EXE + Facebook Nostalgia.EXE Page
 ```
 
-No legacy hosting provider is needed or referenced in this pipeline. An earlier unused backend was removed from GitHub, its credential in the old provider was overwritten with an invalid placeholder, and its scheduled deployment retry was cancelled. Project deletion in the old provider requires an account-owner confirmation and is not assumed complete.
+The full pipeline is hosted on **GitHub + Cloudflare + Buffer**. No other hosting provider is used for these Reels.
 
-## Working repository components
+## Real verification evidence
 
-- [Cloudflare Worker: OIDC-verifying Buffer publisher](cloudflare/src/index.js)
-- [Wrangler configuration](cloudflare/wrangler.toml)
-- [Cloudflare Workers CI/deploy workflow](../../.github/workflows/cloudflare-buffer-deploy.yml)
-- [Signed GitHub Actions client](oidc_client.py)
-- [60-video publishing calendar](../../.github/workflows/buffer-archive-60.yml)
-- [Original video selector, captions and checksum verification](select_60.py)
-- [Cloudflare Worker security tests](../../tests/buffer-cloudflare.test.mjs)
-- [60 verified photo-based videos from December 6](https://github.com/vishwasaithalz/AI-Automation-Lab/actions/runs/47644076672)
+- [Original six batches of 10 videos, all 60 successful](https://github.com/vishwasaithalz/AI-Automation-Lab/actions/runs/47644076672)
+- [Signed GitHub OIDC channel check, succeeded after exact Facebook Page resolution](https://github.com/vishwasaithalz/AI-Automation-Lab/actions/runs/47823429566)
+- [Production GitHub Reel workflow](https://github.com/vishwasaithalz/AI-Automation-Lab/actions/workflows/buffer-archive-60.yml)
+- [Worker source](cloudflare/src/index.js) and [deployment config](cloudflare/wrangler.toml)
+- [Local client](oidc_client.py) and [unit tests](../../tests/buffer-cloudflare.test.mjs)
 
-The 60-source archival pipeline uses 20-second H.264/AAC MP4s in 1080 x 1920. Its three scheduled daily slots run during **December 8-27, 2026**, with distinct captions and four hashtags. It tries to reuse original GitHub Actions video artifacts and can regenerate an expired item from the project media vault. It publishes selected files as stable release assets only after the encrypted Cloudflare Worker is running and the two Buffer channels are verified.
+## Scheduling and posting rules
 
-## Required Cloudflare bootstrap (not yet satisfied)
+- **December 8-27 only**, with one of the 60 unique source-photo Reels in each scheduled slot.
+- **09:03, 13:33, 19:33 IST**, three Reels daily per platform, as Buffer queue capacity allows.
+- The original selected MP4 is verified with FFprobe before use.
+- Scheduled GitHub Actions uploads a named original MP4 to the public GitHub Release `nostalgia-reels-2026`, if the immutable asset does not already exist.
+- Buffer uses its currently documented API format: `createPost` with `assets: [{video:{url: ...}}]`; **Buffer does not support a direct media-upload endpoint**. The Cloudflare Worker serves a direct, public, stable MP4 URL under `/media/`, streaming only approved source files from the repository's release assets.
+- Each Reel has a unique, original caption with four relevant hashtags.
+- Posts go into the existing Buffer account queue (not forced immediate publication).
+- Before attempting a post, the Worker checks for an identical caption to avoid duplicate schedule entries. If it cannot confidently check, it fails rather than guessing.
+- A Buffer queue receipt is not proof of a sent Reel. Social delivery must be verified separately via a `sent` post status or the social platform.
 
-There is currently **no Cloudflare tool connection** available in this ChatGPT session. GitHub Actions also reports no `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` deployment credentials. These cannot be inferred from Cloudflare DNS or the NetMirror domain, and source files must never contain their values.
+## Account security
 
-An account owner can configure the standalone Worker under **Cloudflare > Workers & Pages**, or connect the repository to Cloudflare Workers Builds:
+- The Buffer key exists only in Cloudflare's encrypted Worker secret configuration, not in GitHub files, CI logs, or deployment vars. This key has appeared in chat, so **rotate it after the integration is stable**.
+- Worker verifies GitHub's RSA-signed OIDC JWT, repository identity, exact workflow path, `main`, issuer, audience, expiration and event type.
+- Push-triggered checks can **only read channel status**, never queue a post. Only a signed scheduled or approved manual workflow may invoke the queue action.
+- Target Instagram account is matched by exact public URL (`instagram.com/nostalgia.exe.in`).
+- Target Facebook Page is matched by exact public URL (`facebook.com/nostalgiaexe`) or the single Page named exactly `Nostalgia.EXE` when Buffer exposes a numeric Page URL instead of its public vanity URL.
+- Wrong accounts, personal Facebook profiles, disconnected, paused, or locked channels are rejected. Page matching must return **exactly one** choice.
+- The API never returns provider credentials or raw Buffer GraphQL failure payloads to the CI log.
 
-1. Deploy `social/buffer/cloudflare/wrangler.toml` with Wrangler to the user's Cloudflare account. Its name is `nostalgia-buffer-bridge`.
-2. Add `BUFFER_API_KEY` as an **encrypted Worker secret** in Cloudflare. Do not paste it into a public repository, public deployment variable, or documentation. The key previously shared in conversation should eventually be rotated.
-3. Supply the actual deployed `https://<name>.<account-subdomain>.workers.dev` as the **nonsecret** GitHub Actions repository variable `CLOUDFLARE_BUFFER_WORKER_URL`. The GitHub OIDC client refuses non-Workers URLs and non-HTTPS destinations.
-4. Check via the signed read-only `check` action that the exact Instagram destination is `instagram.com/nostalgia.exe.in` and exact Facebook destination is `facebook.com/nostalgiaexe`, and that both channels are connected and eligible for automated Reels.
-5. Enable `ENABLE_LIVE_BUFFER_QUEUE=true` in Worker deployment configuration only after a verified channel check and a real media/upload dry run. Until then, publishing fails closed.
+## Operational limits
 
-To deploy automatically through GitHub Actions, securely configure the **Cloudflare account-specific** `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets (or the non-secret account ID variable) in the repository. [Cloudflare's official GitHub Actions guide](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/) documents this. The pipeline does not need another static GitHub secret for Buffer.
+- Cloudflare Worker's direct public MP4 proxy depends on the public release assets remaining available. If an asset cannot be retrieved, publishing should fail; no invisible media substitution is allowed.
+- Free Buffer plan queue capacity, daily scheduling rules, and Instagram Professional eligibility still apply.
+- GitHub Actions scheduled jobs can run late. Queue and send timestamps can differ.
+- A channel may become disconnected or lose posting permissions. Each scheduled run must pass the read-only credential and destination checks before attempting an upload or post.
+- A previous unrelated hosting project's permanent deletion remains a separate account-owner confirmation, not part of this pipeline.
+- Cloudflare Worker source changes can be deployed directly through the connected Cloudflare plugin. The GitHub Wrangler workflow is a fallback that requires its own scoped deployment credentials; do not mistake a skipped Wrangler job for a failure of the already deployed Worker.
 
-The deploy workflow skips gracefully if the Cloudflare account credentials are absent; **success means tests passed, not that a Worker was deployed**. Check the deploy job log for the explicit state.
+## References
 
-## Safety controls
-
-- The Worker validates a GitHub-issued RSA signature using GitHub's JWKS.
-- It verifies GitHub repository ID, exact approved workflow file, `main` branch, `schedule` or `workflow_dispatch` event, issuer, audience, timestamp, and expiry.
-- It never logs the Buffer API key or untrusted provider error body. Every external request is restricted to Buffer's endpoints.
-- The worker selects targets by exact public profile URL or previously verified fixed Buffer channel IDs. It rejects disconnected, paused, wrong-profile and wrong-channel targets.
-- Before creating a post, it queries recent Buffer posts to avoid duplicates. It refuses to publish when deduplication cannot be verified.
-- It allows media only from this repository's fixed GitHub Release URL, with a filename and caption matching the requested 1-60 archive index.
-- It uploads video to Buffer's official media service before attaching the returned video asset ID to the post.
-- It queues separately to Instagram and Facebook, reports independent post receipts, and never claims successful publication from a mere queue entry.
-- The former procedural 14-video workflow has no scheduled posting trigger, avoiding duplicate calendars.
-
-**Current limitation:** The user granted GitHub access, not Cloudflare API access. It is possible to build, audit, and commit Cloudflare Workers code without credentials, but impossible to modify Cloudflare Worker secrets or deploy it to the account through this session without a connected Cloudflare-capable action or existing GitHub Cloudflare credentials.
-
-## Official references
-
-- [Cloudflare Workers configuration and encrypted secrets](https://developers.cloudflare.com/workers/configuration/secrets/)
-- [Cloudflare Workers GitHub Actions](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/)
-- [Buffer media hosting and uploads](https://developers.buffer.com/guides/hosting-media.html)
-- [Buffer post creation](https://developers.buffer.com/examples/create-video-post.html)
+- [Cloudflare Worker secrets](https://developers.cloudflare.com/workers/configuration/secrets/)
+- [Buffer API account-scoped authorization](https://developers.buffer.com/guides/authentication.html)
+- [Buffer public video URL requirements](https://developers.buffer.com/guides/hosting-media.html)
+- [Buffer video-post creation](https://developers.buffer.com/examples/create-video-post.html)
