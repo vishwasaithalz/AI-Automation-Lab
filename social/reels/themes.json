@@ -1,0 +1,132 @@
+{
+  "series": "NOSTALGIA.EXE | 14 original Indian 2000s memories",
+  "language": "English + Hinglish era",
+  "episodes": [
+    {
+      "index": 1,
+      "title": "The Dial-Up Symphony",
+      "hook": "ONE PHONE LINE\nTWO WORLDS",
+      "scene": "DIAL UP SOUND\nHEART RACING",
+      "contrast": "SLOW TO CONNECT\nHARD TO FORGET",
+      "payoff": "THAT SOUND\nWAS FREEDOM",
+      "caption": "One phone line. A whole world waiting to load. Dial-up internet was a full-body experience. Remember that sound?"
+    },
+    {
+      "index": 2,
+      "title": "Cyber Cafe Countdown",
+      "hook": "ONE HOUR\nUNLIMITED DREAMS",
+      "scene": "CYBER CAFE\nCLOCK TICKING",
+      "contrast": "59 MINUTES LEFT\nZERO REGRETS",
+      "payoff": "THOSE 60 MINUTES\nWERE GOLD",
+      "caption": "An hour at the cyber cafe felt like an entire vacation. Who remembers watching the clock?"
+    },
+    {
+      "index": 3,
+      "title": "The Last Bench",
+      "hook": "LAST BENCH\nBEST MEMORIES",
+      "scene": "SHARED NOTEBOOKS\nSECRET JOKES",
+      "contrast": "LESS SCREEN TIME\nMORE REAL TIME",
+      "payoff": "CLASS ENDED\nSTORIES STAYED",
+      "caption": "Last bench friends, folded notes and jokes no teacher could decode. School nostalgia hits differently."
+    },
+    {
+      "index": 4,
+      "title": "Missed Calls Era",
+      "hook": "ONE MISSED CALL\nMANY MEANINGS",
+      "scene": "SILENT SIGNALS\nUNLIMITED DRAMA",
+      "contrast": "NO DATA NEEDED\nJUST A SIGNAL",
+      "payoff": "ONE RING\nONE MEMORY",
+      "caption": "Before endless messaging, one missed call carried an entire conversation. Who knows the code?"
+    },
+    {
+      "index": 5,
+      "title": "The Remote Control War",
+      "hook": "ONE TELEVISION\nFOUR OPINIONS",
+      "scene": "REMOTE CONTROL\nFAMILY BATTLE",
+      "contrast": "NO SKIP BUTTON\nPURE PATIENCE",
+      "payoff": "SAME SCREEN\nBEST EVENINGS",
+      "caption": "One TV, one remote, a full family argument. Somehow those were the best evenings."
+    },
+    {
+      "index": 6,
+      "title": "Summer Holiday Mode",
+      "hook": "NO SCHOOL\nALL SUNSHINE",
+      "scene": "MANGO SEASON\nGULLY CRICKET",
+      "contrast": "ZERO CALENDAR\nFULL FREEDOM",
+      "payoff": "LONG DAYS\nSHORT SUMMERS",
+      "caption": "Summer holidays meant mangoes, gully cricket and the luxury of not checking the time."
+    },
+    {
+      "index": 7,
+      "title": "Memory Card Mystery",
+      "hook": "SAVED GAMES\nSAVED CHILDHOOD",
+      "scene": "ONE MEMORY CARD\nMANY ADVENTURES",
+      "contrast": "DONT OVERWRITE\nOUR PROGRESS",
+      "payoff": "GAME OVER\nMEMORY ON",
+      "caption": "The fear of losing a save file was real. That tiny memory card held massive memories."
+    },
+    {
+      "index": 8,
+      "title": "Computer Lab Friday",
+      "hook": "COMPUTER LAB\nBEST PERIOD",
+      "scene": "SHARED KEYBOARD\nCURIOUS MINDS",
+      "contrast": "SLOW MACHINES\nFAST DREAMS",
+      "payoff": "CLICK START\nFEEL MAGIC",
+      "caption": "That one computer lab period in school was worth waiting all week for. Anyone else?"
+    },
+    {
+      "index": 9,
+      "title": "The CD Collection",
+      "hook": "SCRATCHED CDS\nPRICELESS SONGS",
+      "scene": "PLASTIC CASES\nHANDWRITTEN NAMES",
+      "contrast": "NO INSTANT PLAY\nALL HEART",
+      "payoff": "PRESS PLAY\nREWIND LIFE",
+      "caption": "A stack of CDs, handwritten labels and a little fear of scratches. Our first playlists were physical."
+    },
+    {
+      "index": 10,
+      "title": "Monsoon After School",
+      "hook": "RAINY EVENING\nNO WORRIES",
+      "scene": "WET SHOES\nHOT CHAI",
+      "contrast": "NO WEATHER APP\nJUST RAIN",
+      "payoff": "THE RAIN\nSOUNDS THE SAME",
+      "caption": "Wet shoes, monsoon air and something warm after school. Those rainy evenings still smell familiar."
+    },
+    {
+      "index": 11,
+      "title": "The Snake High Score",
+      "hook": "SMALL SCREEN\nBIG OBSESSION",
+      "scene": "ONE MORE TRY\nNEW HIGH SCORE",
+      "contrast": "NO ONLINE RANKS\nJUST PRIDE",
+      "payoff": "TINY PIXELS\nHUGE JOY",
+      "caption": "A tiny monochrome screen and a high score you defended with your life. Simple games, massive joy."
+    },
+    {
+      "index": 12,
+      "title": "Photo Album Sunday",
+      "hook": "OPEN THE ALBUM\nLOSE AN HOUR",
+      "scene": "OLD PHOTOGRAPHS\nREAL STORIES",
+      "contrast": "NO INFINITE FEED\nJUST FAMILY",
+      "payoff": "ONE PHOTO\nA THOUSAND YEARS",
+      "caption": "Before cloud backups, opening the family photo album was an event. Which photo takes you straight back?"
+    },
+    {
+      "index": 13,
+      "title": "Orkut Scrapbook",
+      "hook": "ONE SCRAP\nONE SMILE",
+      "scene": "PROFILE THEMES\nFRIEND LISTS",
+      "contrast": "LESS ALGORITHM\nMORE FRIENDSHIP",
+      "payoff": "THE WEB CHANGED\nWE REMEMBER",
+      "caption": "Scraps, testimonials and profile visits. Social networking had a different personality back then."
+    },
+    {
+      "index": 14,
+      "title": "Old Internet Loading",
+      "hook": "PLEASE WAIT\nLOADING JOY",
+      "scene": "PIXELS APPEAR\nONE BY ONE",
+      "contrast": "SLOW DOWNLOADS\nWORTH THE WAIT",
+      "payoff": "NOT FASTER\nJUST BETTER THEN",
+      "caption": "Back when a loading bar felt like an adventure. Maybe the internet was slower, but we had more patience."
+    }
+  ]
+}
