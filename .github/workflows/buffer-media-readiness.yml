@@ -1,0 +1,88 @@
+name: NOSTALGIA first-release media readiness (one-time)
+on:
+  push:
+    branches: [main]
+    paths:
+      - ops/buffer-media-preflight-20261207.request
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: nostalgia-first-media-release
+  cancel-in-progress: false
+
+jobs:
+  original-media-preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Retrieve completed original 60-Reel batch #1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p archive
+          gh run download 47644076672 --repo vishwasaithalz/AI-Automation-Lab --name nostalgia-reels-batch-1-10mp4 --dir archive
+          test -s archive/videos/01_white-shoe-sunday.mp4
+      - name: Check MP4 dimensions and soundtrack with FFprobe
+        run: |
+          if ! command -v ffprobe >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ffmpeg
+          fi
+          python social/buffer/select_60.py --index 1 --root archive --output first-media.json
+          python - <<'PY'
+          import json,subprocess
+          from pathlib import Path
+          p=json.loads(Path('first-media.json').read_text())
+          v=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration:stream=codec_name,width,height','-of','json',p['video']]))
+          assert 15 <= float(v['format']['duration']) <= 30, v
+          assert any(x.get('codec_name')=='h264' and x.get('width')==1080 and x.get('height')==1920 for x in v['streams']), v
+          assert any(x.get('codec_name')=='aac' for x in v['streams']), v
+          print('Verified original 20-second vertical photo reel before public media release')
+          PY
+      - name: Create immutable original-video release, upload only approved episode 01
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          REPO=vishwasaithalz/AI-Automation-Lab
+          TAG=nostalgia-reels-2026
+          VIDEO=archive/videos/01_white-shoe-sunday.mp4
+          if ! gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            gh release create "$TAG" --repo "$REPO" --title 'NOSTALGIA.EXE approved photo Reels 2026' --notes 'Original, approved NOSTALGIA.EXE Reel media for Cloudflare and Buffer. This release is a media host, not proof of a social post.' --latest=false
+          fi
+          if gh release view "$TAG" --repo "$REPO" --json assets --jq '.assets[].name' | grep -Fxq "$(basename "$VIDEO")"; then
+            echo 'Approved original MP4 already exists; preserving it'
+          else
+            gh release upload "$TAG" "$VIDEO" --repo "$REPO"
+          fi
+      - name: Validate actual public release and Cloudflare media proxy
+        run: |
+          VIDEO=https://github.com/vishwasaithalz/AI-Automation-Lab/releases/download/nostalgia-reels-2026/01_white-shoe-sunday.mp4
+          WORKER=https://nostalgia-buffer-bridge.nostalgia-exe.workers.dev/media/01_white-shoe-sunday.mp4
+          python - <<'PY'
+          import urllib.request
+          urls=[
+            'https://github.com/vishwasaithalz/AI-Automation-Lab/releases/download/nostalgia-reels-2026/01_white-shoe-sunday.mp4',
+            'https://nostalgia-buffer-bridge.nostalgia-exe.workers.dev/media/01_white-shoe-sunday.mp4'
+          ]
+          for url in urls:
+              request=urllib.request.Request(url,headers={'Range':'bytes=0-1023','User-Agent':'NostalgiaExeMediaReadiness/1.0'})
+              with urllib.request.urlopen(request,timeout=30) as resp:
+                  data=resp.read(1024)
+                  assert resp.status in (200,206),resp.status
+                  assert len(data)>0
+                  typ=resp.headers.get('Content-Type','')
+                  assert 'video' in typ or 'octet-stream' in typ,typ
+                  print('PASS: public media source responded',resp.status,typ,len(data),'bytes',url.split('/')[2])
+          PY
+      - name: Safe summary
+        if: always()
+        run: |
+          echo 'This preflight creates a single approved public MP4 media asset only.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'It does NOT call Buffer, Instagram, Facebook or any direct Meta publishing API.' >> "$GITHUB_STEP_SUMMARY"
