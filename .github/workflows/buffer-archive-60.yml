@@ -2,7 +2,7 @@ name: NOSTALGIA.EXE sixty photo Reels via Buffer
 on:
   push:
     branches: [main]
-    paths: [social/buffer/select_60.py, tests/test_buffer_archive.py, .github/workflows/buffer-archive-60.yml]
+    paths: [social/buffer/select_60.py, social/buffer/oidc_client.py, tests/test_buffer_archive.py, tests/test_buffer_oidc.py, .github/workflows/buffer-archive-60.yml]
   schedule:
     - cron: '33 3 * * *'
     - cron: '03 8 * * *'
@@ -39,9 +39,10 @@ jobs:
         with:
           python-version: '3.12'
       - run: |
-          python -m py_compile social/buffer/select_60.py social/buffer/bridge.py
+          python -m py_compile social/buffer/select_60.py social/buffer/bridge.py social/buffer/oidc_client.py
           python -m unittest discover -s tests -p test_buffer_archive.py -v
           python -m unittest discover -s tests -p test_buffer_bridge.py -v
+          python -m unittest discover -s tests -p test_buffer_oidc.py -v
 
   preview:
     needs: audit
@@ -89,6 +90,10 @@ jobs:
     if: github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
       - id: slot
@@ -99,7 +104,6 @@ jobs:
           SCHEDULE: ${{ github.event.schedule }}
           MANUAL_INDEX: ${{ inputs.index }}
           EXECUTE: ${{ github.event_name == 'schedule' || inputs.execute }}
-          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
         run: |
           if [ "$EVENT" = schedule ]; then
             case "$SCHEDULE" in
@@ -118,16 +122,20 @@ jobs:
             echo "::notice::Outside December 8-27 schedule or invalid archive index"
             exit 0
           fi
-          if [ "$EXECUTE" = true ] && [ -z "$BUFFER_API_KEY" ]; then
-            echo "run=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Buffer API key is not installed, so neither account will be posted to."
-            echo "Buffer bridge remains blocked on account authorization" >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
           echo "run=true" >> "$GITHUB_OUTPUT"
           echo "index=$index" >> "$GITHUB_OUTPUT"
           echo "group=$(( (index-1)/10+1 ))" >> "$GITHUB_OUTPUT"
           echo "Selected original-photo archive episode $index of 60"
+      - name: Check signed Buffer backend before releasing media
+        if: steps.slot.outputs.run == 'true'
+        env:
+          EXECUTE: ${{ github.event_name == 'schedule' || inputs.execute }}
+        run: |
+          if [ "$EXECUTE" = "true" ]; then
+            python social/buffer/oidc_client.py check --require-live
+          else
+            echo "Manual render-only preview; no Buffer account call attempted."
+          fi
       - name: Download matching archive batch, or regenerate from the photo vault
         if: steps.slot.outputs.run == 'true'
         shell: bash
@@ -165,23 +173,46 @@ jobs:
           assert any(s.get('codec_name')=='aac' for s in d['streams'])
           print('Verified unique original-photo MP4 and soundtrack')
           PY
-      - name: Queue in Buffer Instagram and Facebook (or dry run)
+      - name: Publish selected approved MP4 to a stable GitHub Release media URL
         if: steps.slot.outputs.run == 'true'
         env:
-          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
-          BUFFER_INSTAGRAM_CHANNEL_ID: ${{ vars.BUFFER_INSTAGRAM_CHANNEL_ID }}
-          BUFFER_FACEBOOK_CHANNEL_ID: ${{ vars.BUFFER_FACEBOOK_CHANNEL_ID }}
+          GH_TOKEN: ${{ github.token }}
           EXECUTE: ${{ github.event_name == 'schedule' || inputs.execute }}
         run: |
+          if [ "$EXECUTE" != "true" ]; then
+            echo "Manual preview only; release asset will not be published."
+            exit 0
+          fi
           python - <<'PY'
-          import json, os, subprocess, sys
+          import json,os,subprocess
           from pathlib import Path
-          item=json.loads(Path('artifacts/buffer_selected_video.json').read_text())
-          cmd=[sys.executable,'social/buffer/bridge.py','--video',item['video'],'--caption',item['caption'],'--title',item['title']]
-          if os.environ.get('EXECUTE')=='true': cmd.append('--execute')
-          subprocess.run(cmd,check=True)
+          p=json.loads(Path("artifacts/buffer_selected_video.json").read_text())
+          video=Path(p["video"])
+          assert video.stat().st_size > 100000
+          print("Verified public release filename:",video.name)
+          subprocess.run(["gh","release","view","nostalgia-reels-2026","--repo",os.environ["ARCHIVE_REPO"]],
+                         stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,check=False)
           PY
-          echo "Review logs for separate Instagram and Facebook queue receipts. Queueing is not delivery." >> "$GITHUB_STEP_SUMMARY"
+          if ! gh release view nostalgia-reels-2026 --repo "$ARCHIVE_REPO" >/dev/null 2>&1; then
+            gh release create nostalgia-reels-2026 --repo "$ARCHIVE_REPO" \
+              --title "NOSTALGIA.EXE 60 original archival photo Reels" \
+              --notes "Original nostalgic photographic Reels for verified NOSTALGIA.EXE Buffer scheduling. Media owned by the project." \
+              --latest=false
+          fi
+          video=$(python -c 'import json;from pathlib import Path;print(json.loads(Path("artifacts/buffer_selected_video.json").read_text())["video"])')
+          gh release upload nostalgia-reels-2026 "$video" --repo "$ARCHIVE_REPO" --clobber
+
+      - name: Queue the archived MP4 via signed GitHub OIDC (NO Buffer secrets on GitHub)
+        if: steps.slot.outputs.run == 'true'
+        env:
+          EXECUTE: ${{ github.event_name == 'schedule' || inputs.execute }}
+        run: |
+          if [ "$EXECUTE" = "true" ]; then
+            python social/buffer/oidc_client.py queue --manifest artifacts/buffer_selected_video.json
+          else
+            echo "No Buffer queue entries were created."
+          fi
+          echo "A Buffer queue receipt is NOT proof of delivery to Instagram or Facebook." >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: steps.slot.outputs.run == 'true'
         with:
