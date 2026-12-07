@@ -2,7 +2,7 @@ name: NOSTALGIA.EXE sixty photo Reels via Buffer
 on:
   push:
     branches: [main]
-    paths: [social/buffer/select_60.py, social/buffer/oidc_client.py, tests/test_buffer_archive.py, tests/test_buffer_oidc.py, .github/workflows/buffer-archive-60.yml]
+    paths: [social/buffer/select_60.py, social/buffer/oidc_client.py, tests/test_buffer_archive.py, tests/test_buffer_oidc.py, tests/buffer-backend.test.cjs, social/buffer/hosted/api/bridge.js, .github/workflows/buffer-archive-60.yml]
   schedule:
     - cron: '33 3 * * *'
     - cron: '03 8 * * *'
@@ -43,6 +43,8 @@ jobs:
           python -m unittest discover -s tests -p test_buffer_archive.py -v
           python -m unittest discover -s tests -p test_buffer_bridge.py -v
           python -m unittest discover -s tests -p test_buffer_oidc.py -v
+          node --check social/buffer/hosted/api/bridge.js
+          node --test tests/buffer-backend.test.cjs
 
   preview:
     needs: audit
@@ -200,7 +202,12 @@ jobs:
               --latest=false
           fi
           video=$(python -c 'import json;from pathlib import Path;print(json.loads(Path("artifacts/buffer_selected_video.json").read_text())["video"])')
-          gh release upload nostalgia-reels-2026 "$video" --repo "$ARCHIVE_REPO" --clobber
+          filename=$(basename "$video")
+          if gh release view nostalgia-reels-2026 --repo "$ARCHIVE_REPO" --json assets --jq '.assets[].name' | grep -Fxq "$filename"; then
+            echo "Stable release MP4 already exists; preserving the original immutable asset."
+          else
+            gh release upload nostalgia-reels-2026 "$video" --repo "$ARCHIVE_REPO"
+          fi
 
       - name: Queue the archived MP4 via signed GitHub OIDC (NO Buffer secrets on GitHub)
         if: steps.slot.outputs.run == 'true'
