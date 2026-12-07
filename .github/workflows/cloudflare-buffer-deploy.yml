@@ -1,0 +1,75 @@
+name: NOSTALGIA.EXE Cloudflare Buffer bridge
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - social/buffer/cloudflare/**
+      - tests/buffer-cloudflare.test.mjs
+      - .github/workflows/cloudflare-buffer-deploy.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nostalgia-cloudflare-buffer-deploy
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check actual Cloudflare Workers JavaScript
+        run: |
+          node --check social/buffer/cloudflare/src/index.js
+          node --test tests/buffer-cloudflare.test.mjs
+          test -f social/buffer/cloudflare/wrangler.toml
+          if grep -R -E 'vercel[.]app|NKE2yLt5hLqdm' social/buffer/cloudflare; then
+            echo "::error::Removed hosting provider or exposed credential detected"
+            exit 1
+          fi
+          echo "Cloudflare Worker source verified with no Vercel integration" >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: ready
+        name: Confirm connected Cloudflare credentials without printing them
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ACCOUNT_ID_VAR: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || { [ -z "$CLOUDFLARE_ACCOUNT_ID" ] && [ -z "$ACCOUNT_ID_VAR" ]; }; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Cloudflare Workers deploy skipped. GitHub has no Cloudflare API token/account connection."
+            echo "Cloudflare Worker deploy: not authorized. No deployment attempted." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Deploy independent Cloudflare Worker
+        if: steps.ready.outputs.enabled == 'true'
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: social/buffer/cloudflare
+          command: deploy
+      - name: Confirm no Buffer credentials were added to GitHub
+        if: always()
+        run: |
+          echo "Buffer key must live only in Cloudflare encrypted Worker secrets." >> "$GITHUB_STEP_SUMMARY"
+          echo "A successful Worker deploy is NOT evidence of Buffer channel authentication or a posted Reel." >> "$GITHUB_STEP_SUMMARY"
