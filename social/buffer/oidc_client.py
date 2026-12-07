@@ -73,7 +73,26 @@ def call_bridge(action: str, item: dict | None = None) -> dict:
         with urllib.request.urlopen(request, timeout=52) as response:
             result = json.load(response)
     except urllib.error.HTTPError as exc:
-        raise RuntimeError("Encrypted Buffer bridge refused " + action + " (HTTP " + str(exc.code) + ")") from None
+        # The Worker only sends prefiltered, non-sensitive diagnostic categories.
+        # Never echo arbitrary provider-supplied bodies or credentials.
+        category = ""
+        try:
+            payload = json.loads(exc.read(4096).decode("utf-8"))
+            message = str(payload.get("reason", ""))
+            import re
+            safe = (
+                r"^(instagram|facebook): expected one exact linked NOSTALGIA\\.EXE channel; found [0-9]+$",
+                r"^Buffer key has no connected organization$",
+                r"^(instagram|facebook): channel is unavailable, disconnected or paused$",
+                r"^Facebook target is not a Page$",
+                r"^Instagram target cannot publish automatically$",
+                r"^Buffer rejected GraphQL request$",
+            )
+            if any(re.fullmatch(pattern, message) for pattern in safe):
+                category = " - " + message
+        except (ValueError, UnicodeDecodeError):
+            pass
+        raise RuntimeError("Cloudflare Buffer bridge refused " + action + " (HTTP " + str(exc.code) + ")" + category) from None
     except (urllib.error.URLError, TimeoutError, ValueError) as exc:
         raise RuntimeError("Encrypted Buffer bridge unavailable (" + type(exc).__name__ + ")") from None
     if not result.get("ok"):
