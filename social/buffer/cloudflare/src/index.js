@@ -67,7 +67,7 @@ export async function verifyGithubIdentity(authorization) {
       || String(claims.repository_id) !== '1441854991'
       || claims.workflow_ref !== EXPECTED_WORKFLOW
       || claims.ref !== 'refs/heads/main'
-      || !['schedule', 'workflow_dispatch'].includes(claims.event_name)) {
+      || !['push', 'schedule', 'workflow_dispatch'].includes(claims.event_name)) {
     fault('Unauthorized workflow identity', 403);
   }
   if (typeof claims.exp !== 'number' || claims.exp <= now
@@ -256,7 +256,7 @@ async function processRequest(request, env) {
     return response(404, { ok: false, error: 'Not found' });
   }
   try {
-    await verifyGithubIdentity(request.headers.get('authorization') || '');
+    const identity = await verifyGithubIdentity(request.headers.get('authorization') || '');
     if (Number(request.headers.get('content-length') || 0) > 8192) {
       fault('Payload too large', 413);
     }
@@ -271,6 +271,7 @@ async function processRequest(request, env) {
         instagram: 'verified', facebook: 'verified',
         liveEnabled: env.ENABLE_LIVE_BUFFER_QUEUE === 'true' });
     }
+    if (identity.event === 'push') fault('Push CI may only verify, never queue', 403);
     if (env.ENABLE_LIVE_BUFFER_QUEUE !== 'true') {
       fault('Cloudflare production publishing remains disabled until channel approval', 409);
     }
