@@ -1,4 +1,4 @@
-name: NOSTALGIA.EXE Buffer Instagram and Facebook Reels
+name: NOSTALGIA.EXE procedural Reel previews (manual)
 
 on:
   push:
@@ -9,9 +9,6 @@ on:
       - social/reels/themes.json
       - tests/test_buffer_bridge.py
       - .github/workflows/buffer-reels.yml
-  schedule:
-    # 17:33 India time daily. Only Dec 8-21, 2026 in this calibration.
-    - cron: '03 12 * * *'
   workflow_dispatch:
     inputs:
       execute:
