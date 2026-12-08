@@ -189,22 +189,45 @@ async function matchedChannels(env) {
   return chosen;
 }
 
-async function matchingExistingPost(env, channel, caption) {
-  // Fail closed on a schema mismatch; never assume the post is absent.
+export async function matchingExistingPost(env, channel, caption) {
+  // Search every page within a conservative bound. Never assume absence on
+  // a malformed response, repeated cursor, or an incomplete scan.
   const input = '{organizationId:' + JSON.stringify(channel.organizationId)
     + ',filter:{channelIds:[' + JSON.stringify(channel.id) + ']}}';
-  const query = 'query {posts(first:100,input:' + input
-    + '){edges{node{id text}}pageInfo{hasNextPage endCursor}}}';
-  const result = await bufferGraph(env, query);
-  const list = result.posts;
-  if (!list) fault('Unable to verify existing Buffer queue', 502);
-  const existing = (list.edges || []).find(edge => edge.node?.text === caption);
-  if (existing) return existing.node.id;
-  if (list.pageInfo?.hasNextPage) {
-    // We cannot guarantee deduplication without checking every page.
-    fault('Buffer queue exceeds first 100 records; pagination review required', 409);
+  let cursor = null;
+  const seen = new Set();
+  for (let page = 0; page < 20; page++) {
+    const after = cursor === null ? '' : ',after:' + JSON.stringify(cursor);
+    const query = 'query {posts(first:100' + after + ',input:' + input
+      + '){edges{node{id text}}pageInfo{hasNextPage endCursor}}}';
+    const result = await bufferGraph(env, query);
+    const list = result.posts;
+    if (!Array.isArray(list?.edges) || typeof list.pageInfo?.hasNextPage !== 'boolean') {
+      fault('Unable to verify existing Buffer queue', 502);
+    }
+    const existing = list.edges.find(edge => edge.node?.text === caption);
+    if (existing) {
+      if (!existing.node.id) fault('Unable to verify existing Buffer queue', 502);
+      return existing.node.id;
+    }
+    if (!list.pageInfo.hasNextPage) return null;
+    cursor = list.pageInfo.endCursor;
+    if (typeof cursor !== 'string' || !cursor || seen.has(cursor)) {
+      fault('Buffer pagination cursor invalid; no post created', 409);
+    }
+    seen.add(cursor);
   }
-  return null;
+  fault('Buffer pagination safety limit reached; no post created', 409);
+}
+
+export function rejectionCategory(message) {
+  const m = String(message || '').toLowerCase();
+  if (/queue.*(full|limit)|maximum.*(queue|scheduled|posts)|too many.*posts/.test(m)) return 'queue_capacity';
+  if (/rate.limit|too many requests/.test(m)) return 'rate_limit';
+  if (/permission|scope|unauthorized|forbidden/.test(m)) return 'permission';
+  if (/media|video|asset|file|thumbnail|url/.test(m)) return 'media';
+  if (/schedule|dueat|posting time/.test(m)) return 'schedule';
+  return 'provider_rejection';
 }
 
 async function serveMedia(request) {
@@ -259,7 +282,7 @@ async function createPost(env, channel, service, mediaUrl, caption) {
     + '__typename ... on PostActionSuccess{post{id dueAt}}'
     + ' ... on MutationError{message}}}';
   const result = (await bufferGraph(env, query, { input })).createPost;
-  if (!result?.post?.id) fault(service + ': Buffer refused Reel queueing', 409);
+  if (!result?.post?.id) fault(service + ': Buffer refused Reel queueing (' + rejectionCategory(result?.message) + ')', 409);
   return { platform: service, status: 'queued', postId: result.post.id,
     dueAt: result.post.dueAt || null };
 }
