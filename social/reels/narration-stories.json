@@ -1,0 +1,548 @@
+{
+  "series": "NOSTALGIA.EXE",
+  "voice": "en_US-norman-medium",
+  "language": "English",
+  "style": "Warm conversational nostalgic storytelling; concrete sensory hook, memory detail, emotional payoff. Review-only; no performance attribution.",
+  "episodes": [
+    {
+      "index": 1,
+      "slug": "white-shoe-sunday",
+      "lines": [
+        "Remember Sunday evening and those white school shoes?",
+        "We polished them like Monday depended on it.",
+        "One little ritual that meant childhood."
+      ]
+    },
+    {
+      "index": 2,
+      "slug": "the-last-mango",
+      "lines": [
+        "There was always one last mango.",
+        "We shared the slices, but somebody had to get the seed.",
+        "Those summer holidays felt endless."
+      ]
+    },
+    {
+      "index": 3,
+      "slug": "tin-roof-orchestra",
+      "lines": [
+        "That rain on the tin roof was our first drum kit.",
+        "Every storm had its own rhythm.",
+        "And every kid knew the beat."
+      ]
+    },
+    {
+      "index": 4,
+      "slug": "the-good-biscuits",
+      "lines": [
+        "Remember the biscuits meant only for guests?",
+        "We knew the hiding place better than anyone.",
+        "Even a stolen biscuit tasted like a celebration."
+      ]
+    },
+    {
+      "index": 5,
+      "slug": "a-window-seat-deal",
+      "lines": [
+        "The window seat was the real prize.",
+        "We watched entire worlds pass that little rectangle.",
+        "A bus ride felt like an adventure."
+      ]
+    },
+    {
+      "index": 6,
+      "slug": "under-the-plastic-cover",
+      "lines": [
+        "Remember the plastic cover on the new furniture?",
+        "Everything had to stay looking brand new.",
+        "The sound of sitting down was part of home."
+      ]
+    },
+    {
+      "index": 7,
+      "slug": "glass-bangle-test",
+      "lines": [
+        "We tested those glass bangles just to hear them sing.",
+        "A tiny sound from an ordinary afternoon.",
+        "And suddenly, it all comes back."
+      ]
+    },
+    {
+      "index": 8,
+      "slug": "the-umbrella-hospital",
+      "lines": [
+        "Broken umbrellas never went straight into the bin.",
+        "We tried fixing them before the next monsoon.",
+        "Even an umbrella got a second chance."
+      ]
+    },
+    {
+      "index": 9,
+      "slug": "stamp-hunt",
+      "lines": [
+        "An envelope was never just an envelope.",
+        "There might be a stamp worth saving.",
+        "Our little collections opened up the world."
+      ]
+    },
+    {
+      "index": 10,
+      "slug": "pencil-stub-economy",
+      "lines": [
+        "Nobody threw away a pencil that could still write.",
+        "Even that tiny stub had another page left in it.",
+        "We made the little things last."
+      ]
+    },
+    {
+      "index": 11,
+      "slug": "sparks-on-the-terrace",
+      "lines": [
+        "Remember those evenings up on the terrace?",
+        "One little spark could light up the whole night.",
+        "The sky felt like it belonged to us."
+      ]
+    },
+    {
+      "index": 12,
+      "slug": "the-summer-haircut",
+      "lines": [
+        "Every summer came with that haircut.",
+        "It never looked quite how we imagined it.",
+        "But at least the holidays had begun."
+      ]
+    },
+    {
+      "index": 13,
+      "slug": "steel-cup-echo",
+      "lines": [
+        "Remember that familiar clink of a steel cup?",
+        "A small sound from the kitchen could mean someone was home.",
+        "Funny how sounds carry memories."
+      ]
+    },
+    {
+      "index": 14,
+      "slug": "the-tamarind-mix",
+      "lines": [
+        "A little tamarind made your mouth water.",
+        "We mixed it up and shared it like a secret recipe.",
+        "The best snacks never needed fancy packaging."
+      ]
+    },
+    {
+      "index": 15,
+      "slug": "first-page-pressure",
+      "lines": [
+        "Remember opening a brand new notebook?",
+        "The first page had to look absolutely perfect.",
+        "By page ten, all bets were off."
+      ]
+    },
+    {
+      "index": 16,
+      "slug": "cycling-lesson",
+      "lines": [
+        "The hardest part of learning to cycle was letting go.",
+        "Someone ran beside us until we found our balance.",
+        "That first ride felt like freedom."
+      ]
+    },
+    {
+      "index": 17,
+      "slug": "the-library-pocket",
+      "lines": [
+        "Remember the little card tucked inside a library book?",
+        "Every name was a trace of another reader.",
+        "We carried whole worlds home in our school bags."
+      ]
+    },
+    {
+      "index": 18,
+      "slug": "coconut-scraper-shift",
+      "lines": [
+        "The sound of a coconut scraper meant something was cooking.",
+        "We knew that rhythm long before we learned recipes.",
+        "Some kitchen sounds still feel like home."
+      ]
+    },
+    {
+      "index": 19,
+      "slug": "the-shoe-rack-clue",
+      "lines": [
+        "You could tell who was home just by the shoes outside.",
+        "No message, no phone call needed.",
+        "That little shoe rack knew all our stories."
+      ]
+    },
+    {
+      "index": 20,
+      "slug": "paper-fan-period",
+      "lines": [
+        "One folded sheet of paper could save a hot classroom.",
+        "We waved our handmade fans between lessons.",
+        "Even the heat became a memory."
+      ]
+    },
+    {
+      "index": 21,
+      "slug": "last-sip-strategy",
+      "lines": [
+        "The last sip always needed a strategy.",
+        "We stretched that little treat as long as possible.",
+        "Somehow, the final mouthful tasted the best."
+      ]
+    },
+    {
+      "index": 22,
+      "slug": "the-soap-sliver",
+      "lines": [
+        "Remember that last little piece of soap?",
+        "We were taught to use every bit before opening another.",
+        "Nothing was too small to matter."
+      ]
+    },
+    {
+      "index": 23,
+      "slug": "ceiling-stars",
+      "lines": [
+        "We looked up and made our own little night sky.",
+        "Those quiet moments made a room feel like another world.",
+        "Childhood had a universe of its own."
+      ]
+    },
+    {
+      "index": 24,
+      "slug": "first-day-ribbons",
+      "lines": [
+        "The first day of school meant carefully tied ribbons.",
+        "Everything felt new, from the uniform to the classroom.",
+        "We didn't know how much we'd miss it."
+      ]
+    },
+    {
+      "index": 25,
+      "slug": "towel-turban-parade",
+      "lines": [
+        "A towel could become a royal costume in seconds.",
+        "We walked around like we ruled the entire house.",
+        "Imagination was the only accessory we needed."
+      ]
+    },
+    {
+      "index": 26,
+      "slug": "the-scooty-seat",
+      "lines": [
+        "Remember squeezing onto that little scooter seat?",
+        "The ride felt bigger than the destination.",
+        "Ordinary trips became our favourite adventures."
+      ]
+    },
+    {
+      "index": 27,
+      "slug": "mogra-by-the-metre",
+      "lines": [
+        "The fragrance of fresh mogra filled the air.",
+        "We passed the flower sellers and carried that smell home.",
+        "Some memories return before we even see them."
+      ]
+    },
+    {
+      "index": 28,
+      "slug": "the-set-square",
+      "lines": [
+        "That geometry box was serious business.",
+        "Every ruler and set square had its own place.",
+        "We felt like engineers before we knew the word."
+      ]
+    },
+    {
+      "index": 29,
+      "slug": "bottle-cap-grand-prix",
+      "lines": [
+        "A handful of bottle caps was enough for a race.",
+        "The floor became a track and every turn mattered.",
+        "We built our own little grand prix."
+      ]
+    },
+    {
+      "index": 30,
+      "slug": "monsoon-uniform",
+      "lines": [
+        "Remember coming home in a rain soaked school uniform?",
+        "Wet socks, heavy bags, and the smell of rain.",
+        "Somehow those days became the best memories."
+      ]
+    },
+    {
+      "index": 31,
+      "slug": "the-jackfruit-operation",
+      "lines": [
+        "Opening a jackfruit was a whole family operation.",
+        "Sticky fingers, careful slices, and everyone waiting.",
+        "Summer arrived one golden piece at a time."
+      ]
+    },
+    {
+      "index": 32,
+      "slug": "the-dusty-blackboard",
+      "lines": [
+        "The blackboard dust floated through the classroom.",
+        "We watched the teacher erase a whole lesson.",
+        "Funny how those ordinary afternoons stayed with us."
+      ]
+    },
+    {
+      "index": 33,
+      "slug": "grandma-s-pickle-roof",
+      "lines": [
+        "Remember the jars of pickle resting in the sun?",
+        "Grandma knew exactly when they were ready.",
+        "We waited for a taste that meant home."
+      ]
+    },
+    {
+      "index": 34,
+      "slug": "board-exam-blessing",
+      "lines": [
+        "Before the big exam, there was always a blessing.",
+        "Someone reminded us to eat and not worry.",
+        "That little moment mattered more than we knew."
+      ]
+    },
+    {
+      "index": 35,
+      "slug": "scooter-mirror-check",
+      "lines": [
+        "We checked the scooter mirror before setting off.",
+        "For a moment, the whole road was an adventure.",
+        "Those little rides made the world feel huge."
+      ]
+    },
+    {
+      "index": 36,
+      "slug": "coin-rubbings",
+      "lines": [
+        "One coin, a pencil, and a sheet of paper.",
+        "We rubbed until a hidden pattern appeared.",
+        "The smallest discoveries felt like magic."
+      ]
+    },
+    {
+      "index": 37,
+      "slug": "the-corn-corner",
+      "lines": [
+        "Remember the smell of roasted corn by the roadside?",
+        "A little lime and spice made the evening complete.",
+        "Some streets still carry that same memory."
+      ]
+    },
+    {
+      "index": 38,
+      "slug": "lunch-bell-sprint",
+      "lines": [
+        "The lunch bell was the best sound at school.",
+        "We opened our tiffins and traded the good bits.",
+        "Friendship was sometimes just sharing a snack."
+      ]
+    },
+    {
+      "index": 39,
+      "slug": "charpai-constellations",
+      "lines": [
+        "We lay on a charpai and looked at the stars.",
+        "Someone always had a story about the night sky.",
+        "We had nowhere else we needed to be."
+      ]
+    },
+    {
+      "index": 40,
+      "slug": "radio-repair-drawer",
+      "lines": [
+        "Remember that drawer full of wires and spare radio parts?",
+        "Dad seemed to know what every tiny piece did.",
+        "A broken radio was never the end of its story."
+      ]
+    },
+    {
+      "index": 41,
+      "slug": "the-first-fountain-pen",
+      "lines": [
+        "That first fountain pen felt like a promotion.",
+        "Blue ink everywhere, but we kept practising.",
+        "Even our handwriting had a childhood."
+      ]
+    },
+    {
+      "index": 42,
+      "slug": "sunday-rangoli",
+      "lines": [
+        "Sunday mornings had their own colours.",
+        "A rangoli took shape at the entrance, one careful line at a time.",
+        "It was a little welcome home."
+      ]
+    },
+    {
+      "index": 43,
+      "slug": "rain-gauge-slippers",
+      "lines": [
+        "Remember stepping outside in slippers after the rain?",
+        "Every puddle was a small discovery.",
+        "We measured the monsoon in splashes."
+      ]
+    },
+    {
+      "index": 44,
+      "slug": "the-wedding-lunch-leaf",
+      "lines": [
+        "A wedding lunch on a banana leaf was an event.",
+        "We waited for each new serving and tried a little of everything.",
+        "That taste is a whole family memory."
+      ]
+    },
+    {
+      "index": 45,
+      "slug": "hand-pump-teamwork",
+      "lines": [
+        "Getting water from the hand pump was teamwork.",
+        "One person pumped, another held the vessel.",
+        "Even chores had their own little friendships."
+      ]
+    },
+    {
+      "index": 46,
+      "slug": "the-last-chalk-piece",
+      "lines": [
+        "That last piece of chalk always had another lesson left.",
+        "We wrote until it was barely there.",
+        "The smallest things did the biggest jobs."
+      ]
+    },
+    {
+      "index": 47,
+      "slug": "dosa-edge-thief",
+      "lines": [
+        "Remember waiting for the crispy edge of the dosa?",
+        "We pinched a little piece before the plate was served.",
+        "The best part never stayed secret for long."
+      ]
+    },
+    {
+      "index": 48,
+      "slug": "cycle-seat-hot-seat",
+      "lines": [
+        "A bicycle left in the sun had one big surprise.",
+        "We sat down, jumped up, and laughed.",
+        "Summer had a sense of humour."
+      ]
+    },
+    {
+      "index": 49,
+      "slug": "the-marble-soda",
+      "lines": [
+        "That marble clinking inside a soda bottle was half the fun.",
+        "The first sip tasted like a holiday.",
+        "Some sounds are impossible to forget."
+      ]
+    },
+    {
+      "index": 50,
+      "slug": "safety-pin-chain",
+      "lines": [
+        "A handful of safety pins became an entire chain.",
+        "We made little treasures out of ordinary things.",
+        "Our imagination never needed batteries."
+      ]
+    },
+    {
+      "index": 51,
+      "slug": "the-mat-under-the-fan",
+      "lines": [
+        "On hot afternoons, the best spot was under the fan.",
+        "A mat on the floor became our little resting place.",
+        "We thought those afternoons would last forever."
+      ]
+    },
+    {
+      "index": 52,
+      "slug": "the-wax-seal",
+      "lines": [
+        "Remember the fascination of watching wax melt?",
+        "Something ordinary became a tiny seal and a keepsake.",
+        "We found magic in the simplest things."
+      ]
+    },
+    {
+      "index": 53,
+      "slug": "matching-school-bags",
+      "lines": [
+        "The new school bag was a big decision.",
+        "Matching bags with a friend made it even better.",
+        "We carried much more than books."
+      ]
+    },
+    {
+      "index": 54,
+      "slug": "the-handkerchief-knot",
+      "lines": [
+        "A little knot in a handkerchief meant something important.",
+        "A tiny treasure, a reminder, or something saved for later.",
+        "Even cloth could hold a childhood story."
+      ]
+    },
+    {
+      "index": 55,
+      "slug": "straw-broom-cricket",
+      "lines": [
+        "Anything could become a cricket bat after school.",
+        "A straw broom and a little space were enough.",
+        "We played until someone called us inside."
+      ]
+    },
+    {
+      "index": 56,
+      "slug": "the-roadside-cobbler",
+      "lines": [
+        "The roadside cobbler could rescue a favourite pair of shoes.",
+        "We watched the careful stitches and waited.",
+        "Fixing things was its own kind of magic."
+      ]
+    },
+    {
+      "index": 57,
+      "slug": "sunday-oil-massage",
+      "lines": [
+        "Remember the Sunday morning oil massage?",
+        "We complained, then sat there while someone took care of us.",
+        "A simple ritual that felt like home."
+      ]
+    },
+    {
+      "index": 58,
+      "slug": "the-pencil-shaving-rose",
+      "lines": [
+        "A perfectly sharpened pencil left a little curled rose.",
+        "We tried not to break it as we lifted it away.",
+        "School had tiny treasures everywhere."
+      ]
+    },
+    {
+      "index": 59,
+      "slug": "the-theatre-torch",
+      "lines": [
+        "The theatre went dark and a little torch showed the way.",
+        "We found our seats before the story began.",
+        "That darkness was part of the excitement."
+      ]
+    },
+    {
+      "index": 60,
+      "slug": "the-spare-key-spot",
+      "lines": [
+        "Every house seemed to have its own secret spare key spot.",
+        "We knew where to look when the door was locked.",
+        "It was one more little detail that meant home."
+      ]
+    }
+  ]
+}
