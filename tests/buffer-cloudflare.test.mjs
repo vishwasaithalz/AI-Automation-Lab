@@ -73,7 +73,7 @@ test('dedupe traverses Buffer cursor pages and fails closed on invalid cursors',
       calls++;
       return Response.json({data:{posts:calls===1 ?
         {edges:[{node:{id:'other',text:'different'}}],pageInfo:{hasNextPage:true,endCursor:'page-two'}} :
-        {edges:[{node:{id:'found',text:'target'}}],pageInfo:{hasNextPage:false,endCursor:null}}}}});
+        {edges:[{node:{id:'found',text:'target'}}],pageInfo:{hasNextPage:false,endCursor:null}}}});
     };
     assert.equal(await matchingExistingPost(env,channel,'target'),'found');
     assert.equal(calls,2);
