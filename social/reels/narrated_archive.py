@@ -53,6 +53,17 @@ def caption_text(line):
     import textwrap
     return "\n".join(textwrap.wrap(line, width=30, break_long_words=False))
 
+def audio_mix_filter(bed, length):
+    """Bound both padded streams before mixing to prevent infinite filter tails."""
+    if not 0 < length < 300:
+        raise ValueError("Invalid audio mix duration")
+    seconds = f"{length:.3f}"
+    bounded = f"apad=whole_dur={seconds},atrim=duration={seconds}"
+    return (f"{bed}aresample=48000,asetpts=PTS-STARTPTS,volume=0.16,{bounded}[bed];"
+            f"[1:a]aresample=48000,asetpts=PTS-STARTPTS,volume=1.25,{bounded}[voice];"
+            "[bed][voice]amix=inputs=2:duration=longest:normalize=0,"
+            f"alimiter=limit=0.85:level=0,atrim=duration={seconds}[a]")
+
 def render(source, item, root, motion=False):
     root.mkdir(parents=True,exist_ok=True)
     slug = item["slug"]
@@ -79,16 +90,14 @@ def render(source, item, root, motion=False):
         cap=temp/"captions.srt";cap.write_text(captions,encoding="utf-8")
         style="FontName=DejaVu Sans,FontSize=12,Bold=1,PrimaryColour=&H00FFFFFF,OutlineColour=&H00140D08,BorderStyle=3,Outline=1,Shadow=0,MarginV=42,MarginL=12,MarginR=12,Alignment=2"
         subs=f"subtitles={cap}:force_style='{style}'"
-        cmd=["ffmpeg","-nostdin","-v","error","-y","-threads","2"]
+        cmd=["ffmpeg","-nostdin","-v","error","-y","-filter_threads","1",
+            "-filter_complex_threads","1","-threads","2"]
         if motion: cmd+=["-stream_loop","-1"]
         cmd+=["-i",str(source),"-i",str(voice)]
         if not has_audio:
-            cmd+=["-f","lavfi","-i","anoisesrc=color=pink:amplitude=0.012:sample_rate=48000"]
+            cmd+=["-f","lavfi","-i",f"anoisesrc=color=pink:amplitude=0.012:sample_rate=48000:d={length:.3f}"]
         bed="[0:a]" if has_audio else "[2:a]"
-        af=(f"{bed}aresample=48000,volume=0.16,apad[bed];"
-            "[1:a]aresample=48000,volume=1.25,apad[voice];"
-            "[bed][voice]amix=inputs=2:duration=longest:normalize=0,"
-            "alimiter=limit=0.85:level=0[a]")
+        af=audio_mix_filter(bed, length)
         vf=subs
         if motion:
             # Preserve full model frame rather than crop away archive details.
