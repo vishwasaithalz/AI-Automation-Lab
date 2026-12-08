@@ -87,6 +87,11 @@ def call_bridge(action: str, item: dict | None = None) -> dict:
                 r"^Facebook target is not a Page$",
                 r"^Instagram target cannot publish automatically$",
                 r"^Buffer rejected GraphQL request$",
+                r"^Unable to verify existing Buffer queue$",
+                r"^Buffer queue exceeds first 100 records; pagination review required$",
+                r"^Buffer pagination (?:cursor invalid|safety limit reached); no post created$",
+                r"^(instagram|facebook): Buffer refused Reel queueing(?: \\((?:queue_capacity|rate_limit|permission|media|schedule|provider_rejection)\\))?$",
+                r"^Cloudflare production publishing remains disabled until channel approval$",
             )
             if any(re.fullmatch(pattern, message) for pattern in safe):
                 category = " - " + message
