@@ -64,6 +64,38 @@ def audio_mix_filter(bed, length):
             "[bed][voice]amix=inputs=2:duration=longest:normalize=0,"
             f"alimiter=limit=0.85:level=0,atrim=duration={seconds}[a]")
 
+def encode_review(source, voice, temp, vf, length, has_audio, motion=False):
+    """Isolate finite audio encoding from video filtering/muxing.
+    A combined FFmpeg process timed out on the real archive on CI, even
+    after bounding apad; each pass now has an explicit output duration.
+    """
+    mix = temp / "mixed.wav"
+    base = ["ffmpeg", "-nostdin", "-v", "error", "-y",
+            "-filter_threads", "1", "-filter_complex_threads", "1", "-threads", "2"]
+    audio = base + ["-i", str(source), "-i", str(voice)]
+    if not has_audio:
+        audio += ["-f", "lavfi", "-i",
+                  f"anoisesrc=color=pink:amplitude=0.012:sample_rate=48000:d={length:.3f}"]
+    audio += ["-filter_complex", audio_mix_filter("[0:a]" if has_audio else "[2:a]", length),
+              "-map", "[a]", "-vn", "-t", f"{length:.3f}",
+              "-c:a", "pcm_s16le", "-ar", "48000", str(mix)]
+    run(audio)
+    if abs(duration(mix) - length) > .15:
+        raise ValueError("Mixed audio duration does not match target")
+    staged = temp / "review.mp4"
+    video = base.copy()
+    if motion:
+        video += ["-stream_loop", "-1"]
+    video += ["-i", str(source), "-i", str(mix), "-map", "0:v:0", "-map", "1:a:0",
+              "-vf", vf, "-t", f"{length:.3f}", "-c:v", "libx264", "-threads", "2",
+              "-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p",
+              "-c:a", "aac", "-b:a", "160k", "-ar", "48000",
+              "-movflags", "+faststart", str(staged)]
+    run(video)
+    run(["ffmpeg", "-nostdin", "-v", "error", "-xerror", "-threads", "2",
+         "-i", str(staged), "-f", "null", "-"])
+    return staged
+
 def render(source, item, root, motion=False):
     root.mkdir(parents=True,exist_ok=True)
     slug = item["slug"]
@@ -90,14 +122,6 @@ def render(source, item, root, motion=False):
         cap=temp/"captions.srt";cap.write_text(captions,encoding="utf-8")
         style="FontName=DejaVu Sans,FontSize=12,Bold=1,PrimaryColour=&H00FFFFFF,OutlineColour=&H00140D08,BorderStyle=3,Outline=1,Shadow=0,MarginV=42,MarginL=12,MarginR=12,Alignment=2"
         subs=f"subtitles={cap}:force_style='{style}'"
-        cmd=["ffmpeg","-nostdin","-v","error","-y","-filter_threads","1",
-            "-filter_complex_threads","1","-threads","2"]
-        if motion: cmd+=["-stream_loop","-1"]
-        cmd+=["-i",str(source),"-i",str(voice)]
-        if not has_audio:
-            cmd+=["-f","lavfi","-i",f"anoisesrc=color=pink:amplitude=0.012:sample_rate=48000:d={length:.3f}"]
-        bed="[0:a]" if has_audio else "[2:a]"
-        af=audio_mix_filter(bed, length)
         vf=subs
         if motion:
             # Preserve full model frame rather than crop away archive details.
@@ -109,15 +133,15 @@ def render(source, item, root, motion=False):
                 "x=(w-text_w)/2:y=150:box=1:boxcolor=black@0.65:boxborderw=12,"
                 f"drawtext=fontfile={FONT}:text=NOSTALGIA.EXE:fontcolor=white:fontsize=30:"
                 "x=(w-text_w)/2:y=1740,"+subs)
-        cmd+=["-filter_complex",af,"-map","0:v:0","-map","[a]","-vf",vf,
-            "-t",f"{length:.3f}","-c:v","libx264","-threads","2","-preset","veryfast",
-            "-crf","21","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-ar","48000",
-            "-movflags","+faststart",str(output)]
-        run(cmd)
-        meta=probe(output)
-        assert any(s["codec_name"]=="h264" and (s.get("width"),s.get("height"))==(1080,1920) for s in meta["streams"])
-        assert any(s["codec_name"]=="aac" for s in meta["streams"])
-        assert abs(float(meta["format"]["duration"])-length)<.3
+        staged=encode_review(source, voice, temp, vf, length, has_audio, motion)
+        meta=probe(staged)
+        if not any(s["codec_name"]=="h264" and (s.get("width"),s.get("height"))==(1080,1920) for s in meta["streams"]):
+            raise ValueError("Review video has incorrect codec or dimensions")
+        if not any(s["codec_name"]=="aac" for s in meta["streams"]):
+            raise ValueError("Review video has no AAC stream")
+        if abs(float(meta["format"]["duration"])-length)>=.3:
+            raise ValueError("Review video duration mismatch")
+        shutil.move(str(staged), str(output))
         result={"index":item["index"],"slug":slug,"file":output.name,"voice":VOICE,"narration":item["lines"],
             "voice_seconds":round(voice_secs,3),"source_seconds":original_seconds,
             "output_seconds":float(meta["format"]["duration"]),"size":output.stat().st_size,
