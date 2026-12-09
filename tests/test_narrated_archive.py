@@ -6,7 +6,7 @@ import unittest
 import wave
 from pathlib import Path
 
-from social.reels.narrated_archive import audio_mix_filter
+from social.reels.narrated_archive import audio_mix_filter, encode_review, probe
 
 
 @unittest.skipUnless(shutil.which("ffmpeg"), "FFmpeg unavailable")
@@ -34,6 +34,30 @@ class TestNarratedArchive(unittest.TestCase):
                     with wave.open(str(output), "rb") as result:
                         seconds = result.getnframes() / result.getframerate()
                     self.assertAlmostEqual(seconds, 2.0, delta=0.05)
+
+    def test_two_pass_review_with_and_without_original_audio(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            voice = root / "voice.wav"
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i",
+                            "sine=frequency=440:duration=0.8", str(voice)], check=True, timeout=15)
+            captions = root / "caption.srt"
+            captions.write_text("1\n00:00:00,000 --> 00:00:00,750\nReview fixture\n", encoding="utf-8")
+            for has_audio in (True, False):
+                with self.subTest(has_audio=has_audio):
+                    source = root / ("audio.mp4" if has_audio else "silent.mp4")
+                    command = ["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i",
+                               "color=c=blue:s=160x284:r=24:d=1.5"]
+                    if has_audio:
+                        command += ["-f", "lavfi", "-i", "sine=frequency=220:duration=1.5",
+                                    "-c:a", "aac"]
+                    command += ["-c:v", "libx264", "-threads", "2", "-pix_fmt", "yuv420p",
+                                "-t", "1.5", str(source)]
+                    subprocess.run(command, check=True, timeout=15)
+                    output = encode_review(source, voice, root, f"subtitles={captions}", 1.5, has_audio)
+                    meta = probe(output)
+                    self.assertAlmostEqual(float(meta["format"]["duration"]), 1.5, delta=.15)
+                    self.assertEqual({s["codec_name"] for s in meta["streams"]}, {"h264", "aac"})
 
     def test_invalid_duration(self):
         for length in (0, -1, 300, float("nan")):
