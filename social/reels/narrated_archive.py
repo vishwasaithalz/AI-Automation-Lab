@@ -157,11 +157,22 @@ def main():
     p.add_argument("--output",type=Path,required=True)
     p.add_argument("--motion",action="store_true")
     p.add_argument("--expected",type=int,default=0)
+    p.add_argument("--indices", help="Comma-separated episode numbers for targeted review renders")
     a=p.parse_args()
     data=json.loads(a.stories.read_text(encoding="utf-8"))
     items=data["episodes"]
     assert len(items)==60 and len({i["slug"] for i in items})==60
     assert [i["index"] for i in items]==list(range(1,61))
+    if a.indices:
+        if not re.fullmatch(r"[0-9]+(?:,[0-9]+)*",a.indices):
+            p.error("--indices must be comma-separated integers")
+        selected={int(i) for i in a.indices.split(",")}
+        if not selected or not selected.issubset(set(range(1,61))):
+            p.error("--indices must be within 1..60")
+        if a.expected and a.expected!=len(selected):
+            p.error("--expected must match the targeted episode count")
+        items=[item for item in items if item["index"] in selected]
+        a.expected=len(selected)
     report=[]
     a.output.mkdir(parents=True,exist_ok=True)
     for item in items:
