@@ -1,12 +1,15 @@
 """Regression: FFmpeg audio graphs must terminate even without output -t."""
 import shutil
+import json
+import sys
+from unittest.mock import patch
 import subprocess
 import tempfile
 import unittest
 import wave
 from pathlib import Path
 
-from social.reels.narrated_archive import audio_mix_filter, encode_review, probe
+from social.reels.narrated_archive import audio_mix_filter, encode_review, probe, main
 
 
 @unittest.skipUnless(shutil.which("ffmpeg"), "FFmpeg unavailable")
@@ -65,6 +68,28 @@ class TestNarratedArchive(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     audio_mix_filter("[0:a]", length)
 
+
+
+class TestTargetedArchive(unittest.TestCase):
+    def test_only_selected_episode_ids_are_rendered(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "source"
+            source.mkdir()
+            items = [{"index": i, "slug": f"episode-{i}", "lines": ["Test"]} for i in range(1,61)]
+            for item in items[:10]:
+                (source / f'{item["index"]:02d}_{item["slug"]}.mp4').touch()
+            manifest = root / "stories.json"
+            manifest.write_text(json.dumps({"episodes":items}), encoding="utf-8")
+            output = root / "out"
+            argv = ["narrated_archive.py", "--source", str(source), "--stories", str(manifest),
+                    "--output", str(output), "--indices", "1,4", "--expected", "2"]
+            with patch.object(sys,"argv",argv), patch("social.reels.narrated_archive.render",
+                    side_effect=lambda path,item,root,motion: {"index":item["index"]}) as render:
+                main()
+                self.assertEqual([call.args[1]["index"] for call in render.call_args_list],[1,4])
+            report=json.loads((output/"narration-receipt.json").read_text())
+            self.assertEqual([row["index"] for row in report["reels"]],[1,4])
 
 if __name__ == "__main__":
     unittest.main()
