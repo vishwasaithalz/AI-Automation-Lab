@@ -7,6 +7,11 @@ on:
       - 'social/reels/narration-stories.json'
       - '.github/workflows/narrated-archive-review.yml'
   workflow_dispatch:
+    inputs:
+      indices:
+        description: 'Optional comma-separated episodes; empty renders all 60'
+        required: false
+        type: string
 permissions:
   contents: read
   actions: read
@@ -14,13 +19,65 @@ concurrency:
   group: nostalgia-narrated-archive-review
   cancel-in-progress: false
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.scope.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Select exact changed story episodes or full review
+        id: scope
+        env:
+          BEFORE: ${{ github.event.before }}
+          REQUESTED: ${{ inputs.indices }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, subprocess
+          from pathlib import Path
+          current=json.loads(Path("social/reels/narration-stories.json").read_text())["episodes"]
+          if len(current)!=60 or [e["index"] for e in current]!=list(range(1,61)):
+              raise SystemExit("Invalid current episode manifest")
+          selected=list(range(1,61))
+          requested=os.environ.get("REQUESTED","").strip()
+          before=os.environ.get("BEFORE","")
+          if requested:
+              if not re.fullmatch(r"[0-9]+(?:,[0-9]+)*",requested):
+                  raise SystemExit("Expected comma-separated indices")
+              selected=sorted(set(map(int,requested.split(","))))
+              if not set(selected).issubset(set(range(1,61))):
+                  raise SystemExit("Invalid episode index")
+          elif re.fullmatch(r"[0-9a-f]{40}",before) and before!="0"*40:
+              try:
+                  previous=json.loads(subprocess.check_output(
+                      ["git","show",before+":social/reels/narration-stories.json"],
+                      stderr=subprocess.DEVNULL,text=True))["episodes"]
+                  if len(previous)==60 and all(a["index"]==b["index"] and a["slug"]==b["slug"] for a,b in zip(previous,current)):
+                      changed=[b["index"] for a,b in zip(previous,current) if a!=b]
+                      if changed:
+                          selected=changed
+              except (subprocess.CalledProcessError,ValueError,KeyError,TypeError):
+                  pass
+          matrix=[]
+          for batch in range(1,7):
+              ids=[i for i in selected if (i-1)//10+1==batch]
+              if ids:
+                  matrix.append({"batch":batch,"indices":",".join(map(str,ids)),
+                                 "expected":len(ids),"suffix":"10mp4" if len(ids)==10 else "patch-"+"-".join(map(str,ids))})
+          print("Targeted review:",selected)
+          with open(os.environ["GITHUB_OUTPUT"],"a") as out:
+              print("matrix="+json.dumps({"include":matrix},separators=(",",":")),file=out)
+          PY
   narrate:
+    needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
-      matrix:
-        batch: [1, 2, 3, 4, 5, 6]
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -38,12 +95,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh run download 47644076672 --name nostalgia-reels-batch-${{ matrix.batch }}-10mp4 --dir source-batch
-      - name: Narrate and validate ten review-only versions
-        run: python social/reels/narrated_archive.py --source source-batch --stories social/reels/narration-stories.json --output narrated-review --expected 10
+      - name: Narrate and validate selected review-only versions
+        env:
+          INDICES: ${{ matrix.indices }}
+          EXPECTED: ${{ matrix.expected }}
+        run: python social/reels/narrated_archive.py --source source-batch --stories social/reels/narration-stories.json --output narrated-review --indices "$INDICES" --expected "$EXPECTED"
       - uses: actions/upload-artifact@v4
-        if: always()
         with:
-          name: NOSTALGIA-narrated-batch-${{ matrix.batch }}-10mp4
+          name: NOSTALGIA-narrated-batch-${{ matrix.batch }}-${{ matrix.suffix }}
           path: narrated-review/
           retention-days: 14
           if-no-files-found: error
