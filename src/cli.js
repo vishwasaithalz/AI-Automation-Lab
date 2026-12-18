@@ -1,7 +1,29 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { open, writeFile } from "node:fs/promises";
 import { MockProvider } from "./providers/mock-provider.js";
 import { LocalChatProvider } from "./providers/local-chat.js";
 import { runWorkflow } from "./workflow.js";
+
+const MAX_INPUT_BYTES = 128 * 1024;
+
+async function readInput(path) {
+  const handle = await open(path, "r");
+  try {
+    const info = await handle.stat();
+    if (!info.isFile()) throw new Error("Input must be a regular file");
+    if (info.size > MAX_INPUT_BYTES) throw new Error("Input exceeds 128 KiB");
+    const buffer = Buffer.alloc(MAX_INPUT_BYTES + 1);
+    let offset = 0;
+    while (offset < buffer.length) {
+      const { bytesRead } = await handle.read(buffer, offset, buffer.length - offset, offset);
+      if (!bytesRead) break;
+      offset += bytesRead;
+    }
+    if (offset > MAX_INPUT_BYTES) throw new Error("Input exceeds 128 KiB");
+    return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(buffer.subarray(0, offset)));
+  } finally {
+    await handle.close();
+  }
+}
 
 async function main() {
   const args = process.argv.slice(2);
@@ -24,7 +46,7 @@ async function main() {
     const input = demo ? {
       prompt: "Create a concise action plan from the supplied context.",
       context: "Synthetic demo context: review a small project, run tests, document limitations."
-    } : JSON.parse(await readFile(file, "utf8"));
+    } : await readInput(file);
     const provider = providerName === "local" ? new LocalChatProvider({ enabled: true }) : new MockProvider();
     const report = await runWorkflow(input, provider);
     const serialized = JSON.stringify(report, null, 2) + "\n";
