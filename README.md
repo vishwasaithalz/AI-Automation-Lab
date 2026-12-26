@@ -1,3 +1,11 @@
+# AI Automation Lab
+
+**One repository, many practical experiments.** Explore local AI workflows, read-only operations reporting, content tools and six engineering workbenches.
+
+[Explore the workbenches](#-vishwas-aithal-engineering-workbenches) · [Run the CLI](#-quick-start) · [Showcase source](showcase/index.html) · [Content tools](content-distribution/)
+
+The showcase can be opened locally: clone this repository and open `showcase/index.html` in a browser. The Quora research assistant is one optional module in this lab; it is not the whole project. The GitHub About website is a separate repository setting.
+
 <!-- VISHWAS.EXE UNIFIED THEME START -->
 <p align="center"><a href="https://github.com/vishwasaithalz/AI-Automation-Lab"><img src="https://raw.githubusercontent.com/vishwasaithalz/vishwasaithalz/main/assets/brand/vishwas-exe-automation-lab.svg" width="100%" alt="VISHWAS.EXE uniform retro GitHub interface for AI Automation Lab, created by Vishwas Aithal" /></a></p>
 <p align="center"><strong>VISHWAS.EXE / AI Automation Lab</strong><br/>Reproducible automation workflow experiments<br/><sub>Designed and built by <strong>Vishwas Aithal</strong> · Same computer universe, its own personality</sub></p>
