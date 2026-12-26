@@ -2,7 +2,7 @@
 
 **One repository, many practical experiments.** Explore local AI workflows, read-only operations reporting, content tools and six engineering workbenches.
 
-[Explore the workbenches](#-vishwas-aithal-engineering-workbenches) · [Run the CLI](#-quick-start) · [Showcase source](showcase/index.html) · [Content tools](content-distribution/)
+[Open the live lab showcase](https://vishwasaithalz.github.io/vishwasaithalz/automation-lab/) · [Explore the workbenches](#-vishwas-aithal-engineering-workbenches) · [Run the CLI](#-quick-start) · [Showcase source](showcase/index.html) · [Content tools](content-distribution/)
 
 The showcase can be opened locally: clone this repository and open `showcase/index.html` in a browser. The Quora research assistant is one optional module in this lab; it is not the whole project. The GitHub About website is a separate repository setting.
 
