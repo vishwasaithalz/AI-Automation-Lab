@@ -34,12 +34,15 @@ def key():
 
 
 def request_json(url, payload, *, token, headers=None):
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme != "https" or parsed.hostname not in {"api.buffer.com", "uploads.buffer.com"} or parsed.username or parsed.password:
+        raise BufferError("Untrusted Buffer destination")
     custom = {"Authorization": "Bearer " + token}
     if headers:
         custom.update(headers)
     req = urllib.request.Request(url, data=payload, headers=custom, method="POST")
     try:
-        with urllib.request.urlopen(req, timeout=90) as response:
+        with urllib.request.urlopen(req, timeout=90) as response:  # nosec B310
             result = json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
         # Do not print provider bodies: a service may echo a request/token.

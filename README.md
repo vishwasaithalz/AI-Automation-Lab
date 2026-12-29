@@ -221,3 +221,7 @@ Keep provider-specific code isolated and include tests for success, failure, tim
 
 </div>
 <!-- KARMA VISUAL IDENTITY: END -->
+
+## What is KARMA Engine?
+
+A six-lane local planning prototype that validates JSON jobs and produces review checklists without executing them. See [implementation, boundaries and examples](docs/KARMA_ENGINE_IMPLEMENTATION.md).

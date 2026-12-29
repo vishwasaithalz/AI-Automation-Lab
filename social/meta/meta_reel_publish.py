@@ -39,6 +39,9 @@ def _https_url(value: str) -> str:
 
 
 def _request_json(url: str, *, data: dict[str, str] | None = None) -> dict:
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme != "https" or parsed.hostname != "graph.facebook.com" or parsed.username or parsed.password:
+        raise MetaPublishError("Untrusted Meta destination")
     body = urllib.parse.urlencode(data).encode("utf-8") if data is not None else None
     request = urllib.request.Request(
         url,
@@ -47,7 +50,7 @@ def _request_json(url: str, *, data: dict[str, str] | None = None) -> dict:
         headers={"User-Agent": "Nostalgia-Exe-Publisher/1.0"},
     )
     try:
-        with urllib.request.urlopen(request, timeout=30) as response:
+        with urllib.request.urlopen(request, timeout=30) as response:  # nosec B310
             payload = json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
         raw = exc.read().decode("utf-8", errors="replace")

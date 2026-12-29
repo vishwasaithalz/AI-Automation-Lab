@@ -19,8 +19,10 @@ HOOKS={
  'the-marble-soda':('THAT FIRST SIP.','MARBLE SODA.','YOU CAN HEAR IT.'),
 }
 def get(url):
+ if not url.startswith(BASE + "/"):
+  raise ValueError("Untrusted media origin")
  r=urllib.request.Request(url,headers={'User-Agent':'NostalgiaArchiveVideo/1.0'})
- with urllib.request.urlopen(r,timeout=40) as f:return f.read()
+ with urllib.request.urlopen(r,timeout=40) as f:return f.read()  # nosec B310
 def manifest():
  html=get(BASE+'/').decode('utf-8','replace')
  names=sorted(set(re.findall(r'/images-60/(\d\d-[a-z0-9-]+\.jpg)',html)))

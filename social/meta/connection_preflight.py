@@ -33,7 +33,8 @@ def _graph_get(object_id: str, token: str, fields: str = "id,name,username") -> 
             "User-Agent": "NostalgiaExeReadOnlyPreflight/1.0",
         },
     )
-    with urllib.request.urlopen(req, timeout=15) as response:
+    # URL uses a fixed HTTPS origin or the explicit HTTPS validation above.
+    with urllib.request.urlopen(req, timeout=15) as response:  # nosec B310
         result = json.load(response)
     if not isinstance(result, dict):
         raise ValueError("unexpected Meta API response")

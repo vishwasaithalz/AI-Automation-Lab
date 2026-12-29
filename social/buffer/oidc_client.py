@@ -45,7 +45,8 @@ def github_identity() -> str:
         headers={"Authorization": "bearer " + credential},
     )
     try:
-        with urllib.request.urlopen(req, timeout=12) as response:
+        # URL uses a fixed HTTPS origin or the explicit HTTPS validation above.
+        with urllib.request.urlopen(req, timeout=12) as response:  # nosec B310
             data = json.load(response)
     except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, ValueError) as exc:
         raise RuntimeError("Could not retrieve signed workflow identity (" + type(exc).__name__ + ")") from None
@@ -70,7 +71,8 @@ def call_bridge(action: str, item: dict | None = None) -> dict:
         },
     )
     try:
-        with urllib.request.urlopen(request, timeout=52) as response:
+        # URL uses a fixed HTTPS origin or the explicit HTTPS validation above.
+        with urllib.request.urlopen(request, timeout=52) as response:  # nosec B310
             result = json.load(response)
     except urllib.error.HTTPError as exc:
         # The Worker only sends prefiltered, non-sensitive diagnostic categories.
